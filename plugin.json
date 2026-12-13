@@ -1,0 +1,14 @@
+{
+    "id": "game-world-settings",
+    "name": "Game World Settings",
+    "author": "FlyingTarrask",
+    "version": "1.0.0",
+    "description": "In-game world and difficulty settings for Pelican servers, driven by a JSON DSL. Phase 1: Palworld 1.0.",
+    "category": "plugin",
+    "url": "https://github.com/FlyingTarrask/pelican-game-world-settings",
+    "namespace": "FlyingTarrask\\GameWorldSettings",
+    "class": "GameWorldSettingsPlugin",
+    "panels": ["server"],
+    "panel_version": "^1.0.0",
+    "api_version": 1
+}

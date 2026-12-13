@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace FlyingTarrask\GameWorldSettings\Runtime;
+
+final class LoadedWorldSettings
+{
+    /**
+     * @param array<string, mixed> $values field id => logical value
+     * @param list<string> $lockedFieldIds
+     * @param array<string, string> $notices field id => helper text
+     */
+    public function __construct(
+        public readonly array $values,
+        public readonly array $lockedFieldIds,
+        public readonly array $notices,
+        public readonly string $path,
+        public readonly bool $existed,
+    ) {
+    }
+}
