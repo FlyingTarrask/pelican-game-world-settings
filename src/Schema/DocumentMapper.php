@@ -27,6 +27,7 @@ final class DocumentMapper
             storage: array_map(self::storage(...), $document['storage'] ?? []),
             presets: array_map(self::preset(...), $document['presets'] ?? []),
             tabs: array_map(self::tab(...), $document['tabs'] ?? []),
+            features: is_array($document['features'] ?? null) ? array_values(array_filter($document['features'], 'is_array')) : [],
         );
     }
 
@@ -57,6 +58,7 @@ final class DocumentMapper
             fallbackPaths: $fallbacks,
             section: (string) ($config['section'] ?? '/Script/Pal.PalGameWorldSettings'),
             wrapper: (string) ($config['wrapper'] ?? 'OptionSettings'),
+            config: $config,
         );
     }
 
@@ -72,6 +74,7 @@ final class DocumentMapper
             isDefault: (bool) ($data['isDefault'] ?? false),
             mode: ($data['mode'] ?? 'partial') === 'full' ? 'full' : 'partial',
             values: $values,
+            whenFeature: isset($data['whenFeature']) ? (string) $data['whenFeature'] : null,
         );
     }
 
@@ -84,6 +87,7 @@ final class DocumentMapper
             description: isset($data['description']) && is_array($data['description']) ? self::strings($data['description']) : null,
             advanced: (bool) ($data['advanced'] ?? false),
             sections: array_map(self::section(...), $data['sections'] ?? []),
+            whenFeature: isset($data['whenFeature']) ? (string) $data['whenFeature'] : null,
         );
     }
 
@@ -98,6 +102,7 @@ final class DocumentMapper
             collapsed: (bool) ($data['collapsed'] ?? false),
             dependsOn: isset($data['dependsOn']) && is_array($data['dependsOn']) ? Condition::fromArray($data['dependsOn']) : null,
             fields: array_map(self::field(...), $data['fields'] ?? []),
+            whenFeature: isset($data['whenFeature']) ? (string) $data['whenFeature'] : null,
         );
     }
 
@@ -121,6 +126,10 @@ final class DocumentMapper
             dependsOn: isset($data['dependsOn']) && is_array($data['dependsOn']) ? Condition::fromArray($data['dependsOn']) : null,
             sensitive: (bool) ($data['sensitive'] ?? false),
             visibility: isset($data['visibility']) ? (string) $data['visibility'] : null,
+            optionId: isset($binding['optionId']) ? (string) $binding['optionId'] : null,
+            token: isset($binding['token']) ? (string) $binding['token'] : null,
+            variable: isset($binding['variable']) ? (string) $binding['variable'] : null,
+            whenFeature: isset($data['whenFeature']) ? (string) $data['whenFeature'] : null,
         );
     }
 

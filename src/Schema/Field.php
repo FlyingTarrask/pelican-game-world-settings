@@ -26,6 +26,21 @@ final class Field
         public readonly ?Condition $dependsOn,
         public readonly bool $sensitive,
         public readonly ?string $visibility,
+        public readonly ?string $optionId = null,
+        public readonly ?string $token = null,
+        public readonly ?string $variable = null,
+        public readonly ?string $whenFeature = null,
     ) {
+    }
+
+    public function storageKey(): ?string
+    {
+        foreach ([$this->key, $this->token, $this->optionId, $this->variable] as $candidate) {
+            if ($candidate !== null && $candidate !== '') {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 }

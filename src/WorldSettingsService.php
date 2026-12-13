@@ -15,9 +15,11 @@ use FlyingTarrask\GameWorldSettings\Schema\Field;
 use FlyingTarrask\GameWorldSettings\Schema\GameSchema;
 use FlyingTarrask\GameWorldSettings\Schema\StorageTarget;
 use FlyingTarrask\GameWorldSettings\Schema\ValueComparer;
-use FlyingTarrask\GameWorldSettings\Storage\PalworldCodec;
+use FlyingTarrask\GameWorldSettings\Storage\GuardedWriter;
 use FlyingTarrask\GameWorldSettings\Storage\PalworldIniParser;
 use FlyingTarrask\GameWorldSettings\Storage\RemoteFileStore;
+use FlyingTarrask\GameWorldSettings\Storage\ServerVariableGateway;
+use FlyingTarrask\GameWorldSettings\Storage\StorageAdapter;
 use FlyingTarrask\GameWorldSettings\Storage\StorageAdapterFactory;
 use FlyingTarrask\GameWorldSettings\Storage\StorageSnapshot;
 use FlyingTarrask\GameWorldSettings\Support\OfflineGuard;
@@ -29,10 +31,21 @@ final class WorldSettingsService
         private readonly RemoteFileStore $files,
         private readonly BackupService $backups,
         private readonly bool $strict = false,
-        private readonly StorageAdapterFactory $adapters = new StorageAdapterFactory(),
+        private readonly ?ServerVariableGateway $variables = null,
+        private readonly ?StorageAdapterFactory $adapters = null,
         private readonly ManagedByEnvResolver $env = new ManagedByEnvResolver(),
         private readonly PalworldIniParser $parser = new PalworldIniParser(),
     ) {
+    }
+
+    private function adapters(): StorageAdapterFactory
+    {
+        return $this->adapters ?? new StorageAdapterFactory($this->variables);
+    }
+
+    private function writer(): GuardedWriter
+    {
+        return new GuardedWriter($this->files, $this->backups);
     }
 
     /**
@@ -42,6 +55,7 @@ final class WorldSettingsService
     public function load(GameSchema $schema, array $env, array $granted, string $locale): LoadedWorldSettings
     {
         $snapshots = $this->readSnapshots($schema, $granted);
+        $features = $this->activeFeatures($schema, $snapshots);
         $values = [];
         $locked = [];
         $notices = [];
@@ -49,27 +63,31 @@ final class WorldSettingsService
         $existed = false;
 
         foreach ($schema->fields() as $field) {
+            $key = $field->storageKey();
             $snapshot = $snapshots[$field->storageId] ?? null;
-            if ($snapshot === null || $field->key === null) {
+            if ($snapshot === null || $key === null) {
                 $values[$field->id] = $field->default;
                 continue;
             }
 
             $path = $snapshot->path;
             $existed = $existed || $snapshot->existed;
-            $values[$field->id] = $this->logicalValue($field, $snapshot);
+            $values[$field->id] = $this->logicalValue($schema, $field, $snapshot);
 
             $notice = $this->env->notice($field, $env, $locale);
+            if ($snapshot->readOnlyReason !== null) {
+                $notice = $this->storageNotice($snapshot->readOnlyReason, $locale);
+            }
             if ($notice !== null) {
                 $notices[$field->id] = $notice;
             }
 
-            if ($this->env->lockingVariable($field, $env) !== null) {
+            if ($snapshot->readOnlyReason !== null || $this->env->lockingVariable($field, $env) !== null) {
                 $locked[] = $field->id;
             }
         }
 
-        return new LoadedWorldSettings($values, $locked, $notices, $path, $existed);
+        return new LoadedWorldSettings($values, $locked, $notices, $path, $existed, $features);
     }
 
     /**
@@ -83,58 +101,62 @@ final class WorldSettingsService
     {
         foreach ($schema->storage as $storage) {
             $this->assertWritable($storage, $runtime);
-            $snapshot = $this->adapters->make($storage)->read($this->files);
+            $adapter = $this->adapters()->make($storage);
+            $snapshot = $adapter->read($this->files);
+            if ($snapshot->readOnlyReason !== null) {
+                continue;
+            }
+
             [$logical, $codecs, $lockedKeys] = $this->changes($schema, $storage, $snapshot, $submitted, $runtime);
-            $rendered = $this->adapters->make($storage)->render($snapshot, $logical, $codecs, $lockedKeys, $this->strict);
-
-            if ($snapshot->existed) {
-                $this->backups->create($storage, $snapshot->path, $snapshot->raw);
-            }
-
-            $fresh = $recheck();
-            $this->assertWritable($storage, $fresh);
-
-            if (!$snapshot->existed) {
-                $this->ensureParents($snapshot->path);
-            }
-
-            $this->files->putContent($snapshot->path, $rendered);
-            $this->backups->rotate($storage, $snapshot->path);
+            $rendered = $adapter->render($snapshot, $logical, $codecs, $lockedKeys, $this->strict);
+            $this->writer()->commit(
+                $storage,
+                $snapshot,
+                $rendered,
+                $recheck,
+                fn () => $adapter->write($this->files, $snapshot, $rendered),
+            );
         }
     }
 
     /** @return list<string> */
     public function listBackups(GameSchema $schema, array $granted): array
     {
-        $storage = $this->primary($schema);
-        \FlyingTarrask\GameWorldSettings\Support\PermissionChecker::assert($storage->readPermissions, $granted);
-        $snapshot = $this->adapters->make($storage)->read($this->files);
+        $names = [];
+        foreach ($schema->storage as $storage) {
+            \FlyingTarrask\GameWorldSettings\Support\PermissionChecker::assert($storage->readPermissions, $granted);
+            $snapshot = $this->adapters()->make($storage)->read($this->files);
+            foreach ($this->backups->list($storage, $snapshot->path) as $name) {
+                $names[$name] = true;
+            }
+        }
 
-        return $this->backups->list($storage, $snapshot->path);
+        $list = array_keys($names);
+        rsort($list);
+
+        return $list;
     }
 
     /** @param callable(): ServerRuntime $recheck */
     public function restore(GameSchema $schema, string $backupName, ServerRuntime $runtime, callable $recheck): void
     {
-        $storage = $this->primary($schema);
+        $storage = $this->storageForBackup($schema, $backupName);
         $this->assertWritable($storage, $runtime);
-        $snapshot = $this->adapters->make($storage)->read($this->files);
+        $adapter = $this->adapters()->make($storage);
+        $snapshot = $adapter->read($this->files);
         $contents = $this->backups->read($storage, $snapshot->path, $backupName);
-        $this->parser->parse($contents, $storage->section, $storage->wrapper, $this->strict);
-
-        if ($snapshot->existed) {
-            $this->backups->create($storage, $snapshot->path, $snapshot->raw);
+        if ($storage->adapter === 'palworld_ini') {
+            $this->parser->parse($contents, $storage->section, $storage->wrapper, $this->strict);
         }
 
-        $fresh = $recheck();
-        $this->assertWritable($storage, $fresh);
-
-        if (!$snapshot->existed) {
-            $this->ensureParents($snapshot->path);
-        }
-
-        $this->files->putContent($snapshot->path, $contents);
-        $this->backups->rotate($storage, $snapshot->path);
+        $this->writer()->commit(
+            $storage,
+            $snapshot,
+            $contents,
+            $recheck,
+            fn () => $adapter->write($this->files, $snapshot, $contents),
+            force: true,
+        );
     }
 
     /** @param list<string> $granted
@@ -146,26 +168,32 @@ final class WorldSettingsService
 
         foreach ($schema->storage as $storage) {
             \FlyingTarrask\GameWorldSettings\Support\PermissionChecker::assert($storage->readPermissions, $granted);
-            $snapshots[$storage->id] = $this->adapters->make($storage)->read($this->files);
+            $snapshots[$storage->id] = $this->adapters()->make($storage)->read($this->files);
         }
 
         return $snapshots;
     }
 
-    private function logicalValue(Field $field, StorageSnapshot $snapshot): mixed
+    private function logicalValue(GameSchema $schema, Field $field, StorageSnapshot $snapshot): mixed
     {
-        if ($field->key === null || !$snapshot->document->has($field->key)) {
+        $key = $field->storageKey();
+        if ($key === null || !$snapshot->document->has($key)) {
             return $field->default;
         }
 
         try {
-            return PalworldCodec::decode($field->codec, (string) $snapshot->document->rawFor($field->key));
+            $storage = $schema->storage($field->storageId);
+            if ($storage === null) {
+                return $field->default;
+            }
+
+            return $this->adapters()->make($storage)->decode($snapshot, $key, $field->codec);
         } catch (IniParseException $exception) {
             if ($this->strict) {
                 throw $exception;
             }
 
-            return $snapshot->document->rawFor($field->key);
+            return $snapshot->document->rawFor($key);
         }
     }
 
@@ -185,14 +213,15 @@ final class WorldSettingsService
         $locked = [];
 
         foreach ($schema->fields() as $field) {
-            if ($field->storageId !== $storage->id || $field->key === null) {
+            $key = $field->storageKey();
+            if ($field->storageId !== $storage->id || $key === null) {
                 continue;
             }
 
-            $codecs[$field->key] = $field->codec;
+            $codecs[$key] = $field->codec;
 
             if ($this->env->lockingVariable($field, $runtime->env) !== null) {
-                $locked[] = $field->key;
+                $locked[] = $key;
                 continue;
             }
 
@@ -203,11 +232,11 @@ final class WorldSettingsService
             $value = $submitted[$field->id];
             ConstraintChecker::assert($field, $value);
 
-            if (!$snapshot->document->has($field->key) && ValueComparer::same($value, $field->default)) {
+            if (!$snapshot->document->has($key) && ValueComparer::same($value, $field->default)) {
                 continue;
             }
 
-            $logical[$field->key] = $value;
+            $logical[$key] = $value;
         }
 
         return [$logical, $codecs, $locked];
@@ -220,6 +249,68 @@ final class WorldSettingsService
         if ($storage->requiresOffline) {
             OfflineGuard::assert($runtime->status, $runtime->inConflict);
         }
+    }
+
+    private function storageForBackup(GameSchema $schema, string $backupName): StorageTarget
+    {
+        foreach ($schema->storage as $storage) {
+            $snapshot = $this->adapters()->make($storage)->read($this->files);
+            $basename = basename(PathGuard::assertRelative($snapshot->path));
+            if (\FlyingTarrask\GameWorldSettings\Backup\BackupNames::belongs($basename, $backupName)) {
+                return $storage;
+            }
+        }
+
+        throw new \FlyingTarrask\GameWorldSettings\Exception\PathTraversalException('Rejected backup name.');
+    }
+
+    /**
+     * @param array<string, StorageSnapshot> $snapshots
+     * @return array<string, bool>
+     */
+    private function activeFeatures(GameSchema $schema, array $snapshots): array
+    {
+        $active = [];
+
+        foreach ($schema->features as $feature) {
+            $id = (string) ($feature['id'] ?? '');
+            $detect = is_array($feature['detect'] ?? null) ? $feature['detect'] : [];
+            $present = $detect['propertyPresent'] ?? null;
+            if ($id === '' || !is_array($present)) {
+                continue;
+            }
+
+            $storageId = (string) ($present['storage'] ?? '');
+            $key = (string) ($present['key'] ?? '');
+            $snapshot = $snapshots[$storageId] ?? null;
+            if ($snapshot !== null && $key !== '' && $snapshot->document->has($key)) {
+                $active[$id] = true;
+            }
+        }
+
+        return $active;
+    }
+
+    private function storageNotice(string $reason, string $locale): string
+    {
+        $portuguese = str_starts_with($locale, 'pt');
+        if (str_starts_with($reason, 'missing:')) {
+            $name = substr($reason, 8);
+
+            return $portuguese
+                ? 'A variável '.$name.' não está configurada neste servidor. Adicione essa variável ao egg para editar o campo. Esta página não altera o comando de startup.'
+                : 'The '.$name.' variable is not configured on this server. Add that egg variable to edit this field. This page does not change the startup command.';
+        }
+
+        if (str_starts_with($reason, 'locked:')) {
+            $name = substr($reason, 7);
+
+            return $portuguese
+                ? 'A variável '.$name.' não pode ser editada por este usuário.'
+                : 'The '.$name.' variable is not editable for this user.';
+        }
+
+        return $reason;
     }
 
     private function primary(GameSchema $schema): StorageTarget

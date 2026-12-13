@@ -17,6 +17,7 @@ final class Tab
         public readonly ?array $description,
         public readonly bool $advanced,
         public readonly array $sections,
+        public readonly ?string $whenFeature = null,
     ) {
     }
 }

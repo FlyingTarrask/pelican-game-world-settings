@@ -2,7 +2,12 @@
 
 Open-source Pelican Panel plugin that reproduces a game's in-game world and difficulty screens from a JSON DSL.
 
-Phase 1 is Palworld 1.0 end to end: seven tabs, 122 fields, four presets (`Casual`, `Normal`, `Hard` / `Difícil`, `Hardcore`), and the single-line `OptionSettings=(...)` file. The UI is localized in English and Brazilian Portuguese (`en`, `pt-BR`), following the panel locale and falling back to English.
+v1.0.0 covers three games. The UI is localized in English and Brazilian Portuguese (`en`, `pt-BR`), following the panel locale and falling back to English.
+
+- **Palworld 1.0.** Seven tabs, 122 fields, presets Casual, Normal, Hard / Difícil, and Hardcore. Edits `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini`. A trailing comma before `)` is kept. A save that does not change the file does not write and does not create a backup.
+- **Valheim.** The in-game World Modifiers screen (Normal, Casual, Easy, Hard, Hardcore, Immersive, Hammer Mode, plus combat, death penalty, resources, raids, portals, and the setkeys for no build cost, player-based events, passive enemies, no map, and fire hazards). Values go to dedicated `GWS_VALHEIM_*` egg variables. The plugin does not edit `servers.startup`. If a variable is missing, the field stays read-only and names the variable to add.
+- **7 Days to Die V 3.4.x.** General, Basic, Advanced, and Multiplayer. `serverconfig.xml` properties stay in place, including comments and unknown properties. Gameplay options are the V3 `SandboxCode` and appear only when that property exists. The codec follows the MIT specification from BoQsc/7dtd-sandbox-code-tools (see `THIRD-PARTY-NOTICES`).
+- **BepInEx.** Any server with `BepInEx/config/*.cfg` gets a Mods / BepInEx tab. Comments and unknown lines are preserved. This is not part of the static JSON DSL.
 
 Plugin id: `game-world-settings`. License: MIT. This is a clean-room implementation. It does not copy code or assets from `JanPauw/palworld-settings-editor`.
 
@@ -96,14 +101,16 @@ bash scripts/package-plugin.sh
 
 `scripts/gen_palworld.py` regenerates `schemas/games/palworld.json`. Re-run the validator after changing a schema. CI (`.github/workflows/ci.yml`) runs PHPUnit, the validator, and uploads `game-world-settings.zip`. `.github/workflows/release.yml` publishes that zip on a `v*` tag.
 
-The unit tests do not boot Pelican or Filament. They cover the INI parser and adapter, `managedByEnv`, `dependsOn`, presets, backup retention, and egg matching. Confirm the live page on a v1.0.0 panel: import, install, open a stopped Palworld server, apply a preset, save, and restore a backup.
+The unit tests do not boot Pelican or Filament. They cover the Palworld INI parser (including the trailing comma and no-op save), backup retention, the TOCTOU cleanup, Valheim variables, BepInEx cfg files, `serverconfig.xml`, and the V3 SandboxCode vectors from the MIT catalog.
 
 ## What to verify on a live panel
 
 - Import accepts the zip and Install enables the plugin with no crash on boot.
-- The server page is hidden on a non-Palworld egg and visible when the egg name, startup, probe file, or an admin mapping matches.
-- A subuser without `file.update` can read but cannot save.
-- Saving while the server is running is rejected, including if it starts between the button press and the Wings write.
+- The server page is hidden until the egg matches Palworld, Valheim, or 7 Days to Die, an admin mapping matches, or `BepInEx/config` contains `.cfg` files.
+- A subuser without the storage write permission can read but cannot save. Palworld and 7 Days to Die need file update. Valheim needs startup update.
+- Saving while the server is running is rejected. If the server starts after the backup is created and before the write, that backup is deleted.
 - A field with a non-empty egg variable (for example `SERVER_NAME`) stays disabled and unchanged on disk.
-- `.game-world-settings-backups/` gains a timestamped copy and drops the oldest past 10.
-- PT-BR labels follow a `pt_BR` / `pt-BR` panel locale. They are translations, not a dump of the Palworld client's own strings.
+- `.game-world-settings-backups/` gains a timestamped copy and drops the oldest past 10. An unchanged Palworld form does not write and does not add a backup. A trailing `,)` in `OptionSettings` stays.
+- Valheim fields stay read-only, with the variable name, until the matching `GWS_VALHEIM_*` egg variable exists. Wire those variables into the egg startup yourself.
+- On 7 Days to Die V3, Basic and Advanced show up when `SandboxCode` is present. Unknown blocks in that code stay put.
+- PT-BR labels follow a `pt_BR` / `pt-BR` panel locale. They are translations, not a dump of the game client's own strings.

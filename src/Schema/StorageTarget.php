@@ -24,6 +24,32 @@ final class StorageTarget
         public readonly array $fallbackPaths,
         public readonly string $section,
         public readonly string $wrapper,
+        public readonly array $config = [],
     ) {
+    }
+
+    public function configString(string $key, string $default = ''): string
+    {
+        $value = $this->config[$key] ?? $default;
+
+        return is_string($value) ? $value : $default;
+    }
+
+    /** @return list<string> */
+    public function configList(string $key): array
+    {
+        $value = $this->config[$key] ?? [];
+        if (!is_array($value)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($value as $item) {
+            if (is_string($item) && $item !== '') {
+                $out[] = $item;
+            }
+        }
+
+        return $out;
     }
 }

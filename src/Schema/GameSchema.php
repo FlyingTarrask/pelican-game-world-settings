@@ -21,6 +21,8 @@ final class GameSchema
         public readonly array $storage,
         public readonly array $presets,
         public readonly array $tabs,
+        /** @var list<array{id:string,detect:array<string,mixed>}> */
+        public readonly array $features = [],
     ) {
     }
 

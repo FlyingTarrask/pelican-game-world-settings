@@ -23,9 +23,10 @@ final class FormPlanBuilder
     /**
      * @param array<string, mixed> $values
      * @param array<string, string|null> $env
+     * @param array<string, bool> $features
      * @return array{tabs: list<array<string, mixed>>, watched: list<string>}
      */
-    public function build(GameSchema $schema, array $values, array $env, string $locale): array
+    public function build(GameSchema $schema, array $values, array $env, string $locale, array $features = []): array
     {
         $watched = [];
 
@@ -40,13 +41,29 @@ final class FormPlanBuilder
         $tabs = [];
 
         foreach ($schema->tabs as $tab) {
+            if (!$this->featureOn($tab->whenFeature, $features)) {
+                continue;
+            }
+
             $sections = [];
 
             foreach ($tab->sections as $section) {
+                if (!$this->featureOn($section->whenFeature, $features)) {
+                    continue;
+                }
+
                 $fields = [];
 
                 foreach ($section->fields as $field) {
+                    if (!$this->featureOn($field->whenFeature, $features)) {
+                        continue;
+                    }
+
                     $fields[] = $this->field($field, $values, $env, $locale, isset($watched[$field->id]));
+                }
+
+                if ($fields === []) {
+                    continue;
                 }
 
                 $sections[] = [
@@ -58,6 +75,10 @@ final class FormPlanBuilder
                     'dependsOn' => $section->dependsOn,
                     'fields' => $fields,
                 ];
+            }
+
+            if ($sections === []) {
+                continue;
             }
 
             $tabs[] = [
@@ -117,5 +138,19 @@ final class FormPlanBuilder
             'dependsOn' => $field->dependsOn instanceof Condition ? $field->dependsOn : null,
             'live' => $live,
         ];
+    }
+
+    /** @param array<string, bool> $features */
+    private function featureOn(?string $whenFeature, array $features): bool
+    {
+        if ($whenFeature === null || $whenFeature === '') {
+            return true;
+        }
+
+        $negated = str_starts_with($whenFeature, '!');
+        $id = ltrim($whenFeature, '!');
+        $active = isset($features[$id]);
+
+        return $negated ? !$active : $active;
     }
 }

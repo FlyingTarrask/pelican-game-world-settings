@@ -17,6 +17,8 @@ final class LoadedWorldSettings
         public readonly array $notices,
         public readonly string $path,
         public readonly bool $existed,
+        /** @var array<string, bool> */
+        public readonly array $activeFeatures = [],
     ) {
     }
 }

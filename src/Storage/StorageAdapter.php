@@ -20,4 +20,8 @@ interface StorageAdapter
         array $lockedKeys,
         bool $strict,
     ): string;
+
+    public function decode(StorageSnapshot $snapshot, string $key, string $codec): mixed;
+
+    public function write(RemoteFileStore $files, StorageSnapshot $snapshot, string $rendered): void;
 }

@@ -12,6 +12,7 @@ zip -r dist/game-world-settings.zip \
     composer.json \
     LICENSE \
     README.md \
+    THIRD-PARTY-NOTICES \
     config \
     src \
     lang \

@@ -34,7 +34,7 @@ jobs:
       - name: Validate game schemas
         run: |
           python -m pip install --disable-pip-version-check jsonschema
-          python scripts/validate_schema.py
+          python scripts/validate_schema.py schemas/games/palworld.json schemas/games/valheim.json schemas/games/7dtd.json
 
       - name: Package plugin
         run: bash scripts/package-plugin.sh

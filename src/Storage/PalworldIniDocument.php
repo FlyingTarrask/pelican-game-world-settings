@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace FlyingTarrask\GameWorldSettings\Storage;
 
-final class PalworldIniDocument
+final class PalworldIniDocument implements KeyedDocument
 {
     /**
      * @param list<array{key:string,raw:string}> $entries
@@ -17,6 +17,7 @@ final class PalworldIniDocument
         public readonly string $wrapper,
         public readonly bool $existed,
         public readonly string $raw,
+        public readonly bool $trailingComma = false,
     ) {
     }
 
