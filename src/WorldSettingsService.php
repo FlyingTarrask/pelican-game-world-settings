@@ -10,6 +10,7 @@ use FlyingTarrask\GameWorldSettings\Form\SliderScale;
 use FlyingTarrask\GameWorldSettings\Exception\IniParseException;
 use FlyingTarrask\GameWorldSettings\Exception\SchemaException;
 use FlyingTarrask\GameWorldSettings\Runtime\LoadedWorldSettings;
+use FlyingTarrask\GameWorldSettings\Runtime\SaveOutcome;
 use FlyingTarrask\GameWorldSettings\Runtime\ServerRuntime;
 use FlyingTarrask\GameWorldSettings\Schema\ConstraintChecker;
 use FlyingTarrask\GameWorldSettings\Schema\Field;
@@ -62,6 +63,7 @@ final class WorldSettingsService
         $notices = [];
         $path = '';
         $existed = false;
+        $missingVariables = [];
 
         foreach ($schema->fields() as $field) {
             $key = $field->storageKey();
@@ -78,6 +80,9 @@ final class WorldSettingsService
             $notice = $this->env->notice($field, $env, $locale);
             if ($snapshot->readOnlyReason !== null) {
                 $notice = $this->storageNotice($snapshot->readOnlyReason, $locale);
+                if (str_starts_with($snapshot->readOnlyReason, 'missing:')) {
+                    $missingVariables[] = substr($snapshot->readOnlyReason, 8);
+                }
             }
             if ($notice !== null) {
                 $notices[$field->id] = $notice;
@@ -88,7 +93,22 @@ final class WorldSettingsService
             }
         }
 
-        return new LoadedWorldSettings($values, $locked, $notices, $path, $existed, $features);
+        $missingVariables = array_values(array_unique($missingVariables));
+        $serverVariables = array_values(array_filter(
+            $schema->storage,
+            static fn (StorageTarget $storage): bool => $storage->adapter === 'server_variable',
+        ));
+
+        return new LoadedWorldSettings(
+            $values,
+            $locked,
+            $notices,
+            $path,
+            $existed,
+            $features,
+            $missingVariables,
+            $serverVariables !== [] && count($missingVariables) === count($serverVariables),
+        );
     }
 
     /**
@@ -98,18 +118,29 @@ final class WorldSettingsService
      * @param array<string, mixed> $submitted field id => value
      * @param callable(): ServerRuntime $recheck
      */
-    public function save(GameSchema $schema, array $submitted, ServerRuntime $runtime, callable $recheck): void
+    public function save(GameSchema $schema, array $submitted, ServerRuntime $runtime, callable $recheck): SaveOutcome
     {
+        $missing = [];
+        $wrote = false;
+        $storageCount = count($schema->storage);
+
         foreach ($schema->storage as $storage) {
             $this->assertWritable($storage, $runtime);
             $adapter = $this->adapters()->make($storage);
             $snapshot = $adapter->read($this->files);
             if ($snapshot->readOnlyReason !== null) {
+                if (str_starts_with($snapshot->readOnlyReason, 'missing:')) {
+                    $missing[] = substr($snapshot->readOnlyReason, 8);
+                }
                 continue;
             }
 
             [$logical, $codecs, $lockedKeys] = $this->changes($schema, $storage, $snapshot, $submitted, $runtime);
             $rendered = $adapter->render($snapshot, $logical, $codecs, $lockedKeys, $this->strict);
+            if ($snapshot->existed && $rendered === $snapshot->raw) {
+                continue;
+            }
+
             $this->writer()->commit(
                 $storage,
                 $snapshot,
@@ -117,7 +148,16 @@ final class WorldSettingsService
                 $recheck,
                 fn () => $adapter->write($this->files, $snapshot, $rendered),
             );
+            $wrote = true;
         }
+
+        $missing = array_values(array_unique($missing));
+
+        return new SaveOutcome(
+            $wrote,
+            $missing,
+            $storageCount > 0 && count($missing) === $storageCount && !$wrote,
+        );
     }
 
     /** @return list<string> */

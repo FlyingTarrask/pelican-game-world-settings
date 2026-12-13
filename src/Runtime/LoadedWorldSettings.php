@@ -19,6 +19,9 @@ final class LoadedWorldSettings
         public readonly bool $existed,
         /** @var array<string, bool> */
         public readonly array $activeFeatures = [],
+        /** @var list<string> */
+        public readonly array $missingVariables = [],
+        public readonly bool $allServerVariablesMissing = false,
     ) {
     }
 }

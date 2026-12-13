@@ -14,7 +14,9 @@ use FlyingTarrask\GameWorldSettings\Storage\GuardedWriter;
 use FlyingTarrask\GameWorldSettings\Storage\MapDocument;
 use FlyingTarrask\GameWorldSettings\Storage\RemoteFileStore;
 use FlyingTarrask\GameWorldSettings\Storage\StorageSnapshot;
+use FlyingTarrask\GameWorldSettings\Support\OfflineGuard;
 use FlyingTarrask\GameWorldSettings\Support\PathGuard;
+use FlyingTarrask\GameWorldSettings\Support\PermissionChecker;
 
 /**
  * Discovers BepInEx/config/*.cfg at runtime. It does not edit the static JSON DSL.
@@ -41,15 +43,20 @@ final class BepInExSchemaProvider implements RuntimeTabProvider
     }
 
     /**
-     * @return array{values: array<string, mixed>, notices: array<string, string>, tabs: list<array<string, mixed>>}
+     * @return array{values: array<string, mixed>, notices: array<string, string>, files: list<string>, selected: ?string, tabs: list<array<string, mixed>>}
      */
-    public function plan(RemoteFileStore $files, string $locale): array
+    public function plan(RemoteFileStore $files, string $locale, ?string $onlyFile = null): array
     {
+        $paths = $this->files($files);
+        $selected = ($onlyFile !== null && in_array($onlyFile, $paths, true)) ? $onlyFile : ($paths[0] ?? null);
         $sections = [];
         $values = [];
         $portuguese = str_starts_with($locale, 'pt');
 
-        foreach ($this->files($files) as $path) {
+        foreach ($paths as $path) {
+            if ($selected !== null && $path !== $selected) {
+                continue;
+            }
             $raw = $files->getContent($path);
             $document = $this->parser->parse($raw);
             $fields = [];
@@ -94,12 +101,14 @@ final class BepInExSchemaProvider implements RuntimeTabProvider
         }
 
         if ($sections === []) {
-            return ['values' => [], 'notices' => [], 'tabs' => []];
+            return ['values' => [], 'notices' => [], 'files' => $paths, 'selected' => $selected, 'tabs' => []];
         }
 
         return [
             'values' => $values,
             'notices' => [],
+            'files' => $paths,
+            'selected' => $selected,
             'tabs' => [[
                 'id' => 'bepinex',
                 'label' => $portuguese ? 'Mods / BepInEx' : 'Mods / BepInEx',
@@ -115,6 +124,7 @@ final class BepInExSchemaProvider implements RuntimeTabProvider
     /**
      * @param array<string, mixed> $submitted
      * @param callable(): ServerRuntime $recheck
+     * @return int number of cfg files actually written
      */
     public function save(
         RemoteFileStore $files,
@@ -122,10 +132,19 @@ final class BepInExSchemaProvider implements RuntimeTabProvider
         array $submitted,
         ServerRuntime $runtime,
         callable $recheck,
-    ): void {
-        $writer = new GuardedWriter($files, $backups);
+    ): int {
+        $paths = $this->files($files);
+        if ($paths === []) {
+            return 0;
+        }
 
-        foreach ($this->files($files) as $path) {
+        PermissionChecker::assert(['FileReadContent', 'FileUpdate'], $runtime->granted);
+        OfflineGuard::assert($runtime->status, $runtime->inConflict);
+
+        $writer = new GuardedWriter($files, $backups);
+        $written = 0;
+
+        foreach ($paths as $path) {
             $raw = $files->getContent($path);
             $document = $this->parser->parse($raw);
             $updates = [];
@@ -139,6 +158,10 @@ final class BepInExSchemaProvider implements RuntimeTabProvider
             }
 
             $rendered = $this->parser->serialize($this->parser->apply($document, $updates));
+            if ($rendered === $raw) {
+                continue;
+            }
+
             $storage = $this->storage($path);
             $snapshot = new StorageSnapshot($path, true, $raw, new MapDocument([]));
             $writer->commit(
@@ -150,7 +173,10 @@ final class BepInExSchemaProvider implements RuntimeTabProvider
                     $files->putContent($path, $rendered);
                 },
             );
+            $written++;
         }
+
+        return $written;
     }
 
     /** @return list<string> */
@@ -246,11 +272,16 @@ final class BepInExSchemaProvider implements RuntimeTabProvider
         return (string) $value;
     }
 
-    /** @return list<string> */
-    public function backupNames(RemoteFileStore $files, BackupService $backups): array
+    /**
+     * @return list<string>
+     */
+    public function backupNames(RemoteFileStore $files, BackupService $backups, ?string $onlyFile = null): array
     {
         $names = [];
         foreach ($this->files($files) as $path) {
+            if ($onlyFile !== null && $path !== $onlyFile) {
+                continue;
+            }
             foreach ($backups->list($this->storage($path), $path) as $name) {
                 $names[$name] = true;
             }

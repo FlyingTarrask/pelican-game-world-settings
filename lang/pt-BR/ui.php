@@ -24,4 +24,6 @@ return [
     'restored' => 'Backup restaurado.',
     'no_backups' => 'Ainda não há backups.',
     'save_failed' => 'Não foi possível salvar as opções do mundo.',
+    'bepinex_file' => 'Configuração do mod',
+    'bepinex_filter' => 'Filtrar configurações',
 ];

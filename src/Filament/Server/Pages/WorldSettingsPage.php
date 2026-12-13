@@ -65,24 +65,20 @@ class WorldSettingsPage extends Page implements HasForms
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 
+    public ?string $selectedBepInExFile = null;
+
+    public string $bepinexFileFilter = '';
+
     private ?GameSchema $resolvedSchema = null;
 
     public function mount(): void
     {
-        $values = [];
-        $schema = $this->optionalSchema();
-        if ($schema !== null) {
-            $loaded = $this->service()->load(
-                $schema,
-                $this->runtime()->env,
-                $this->runtime()->granted,
-                $this->locale(),
-            );
-            $values = $loaded->values;
-        }
+        $this->fillFormFromServer();
+    }
 
-        $mods = $this->bepInEx()->plan(self::files($this->server()), $this->locale());
-        $this->form->fill(array_merge($values, $mods['values']));
+    public function updatedSelectedBepInExFile(): void
+    {
+        $this->fillFormFromServer();
     }
 
     public function form(Schema $schema): Schema
@@ -141,20 +137,32 @@ class WorldSettingsPage extends Page implements HasForms
             }
 
             $schema = $this->optionalSchema();
-            if ($schema !== null) {
+            $hasConfigs = $this->bepInEx()->hasConfigs(self::files($this->server()));
+            $loaded = $schema !== null
+                ? $this->service()->load($schema, $runtime->env, $runtime->granted, $this->locale())
+                : null;
+
+            if ($loaded !== null && $loaded->allServerVariablesMissing && !$this->schemaHasFileTarget($schema) && !$hasConfigs) {
+                return false;
+            }
+
+            if ($schema !== null && $loaded !== null) {
                 foreach ($schema->storage as $storage) {
+                    if ($storage->adapter === 'server_variable' && in_array($storage->configString('variableName'), $loaded->missingVariables, true)) {
+                        continue;
+                    }
+
                     if (PermissionChecker::missing($storage->writePermissions, $runtime->granted) !== []) {
                         return false;
                     }
                 }
             }
 
-            if ($this->bepInEx()->hasConfigs(self::files($this->server()))
-                && PermissionChecker::missing(['FileReadContent', 'FileUpdate'], $runtime->granted) !== []) {
+            if ($hasConfigs && PermissionChecker::missing(['FileReadContent', 'FileUpdate'], $runtime->granted) !== []) {
                 return false;
             }
 
-            return $schema !== null || $this->bepInEx()->hasConfigs(self::files($this->server()));
+            return $schema !== null || $hasConfigs;
         } catch (Throwable) {
             return false;
         }
@@ -170,8 +178,9 @@ class WorldSettingsPage extends Page implements HasForms
         try {
             $state = (array) $this->form->getState();
             $schema = $this->optionalSchema();
+            $outcome = null;
             if ($schema !== null) {
-                $this->service()->save(
+                $outcome = $this->service()->save(
                     $schema,
                     $state,
                     $this->runtime(),
@@ -180,13 +189,19 @@ class WorldSettingsPage extends Page implements HasForms
             }
 
             $files = self::files($this->server());
-            $this->bepInEx()->save(
+            $modsWritten = $this->bepInEx()->save(
                 $files,
                 new BackupService($files),
                 $state,
                 $this->runtime(),
                 fn (): ServerRuntime => $this->freshRuntime(),
             );
+            if ($outcome !== null && $outcome->nothingWritable && $modsWritten === 0) {
+                $this->notify($this->missingVariablesMessage($outcome->missingVariables), false, true);
+
+                return;
+            }
+
             $this->notify('saved', true);
             $this->logActivity('server:game-world-settings.save');
         } catch (GameWorldSettingsException $exception) {
@@ -253,7 +268,10 @@ class WorldSettingsPage extends Page implements HasForms
             )['tabs'];
         }
 
-        $mods = $this->bepInEx()->plan(self::files($this->server()), $this->locale());
+        $mods = $this->bepInEx()->plan(self::files($this->server()), $this->locale(), $this->selectedBepInExFile);
+        if ($this->selectedBepInExFile === null) {
+            $this->selectedBepInExFile = $mods['selected'];
+        }
         $tabsPlan = array_merge($tabsPlan, $mods['tabs']);
 
         $tabs = [];
@@ -504,7 +522,7 @@ class WorldSettingsPage extends Page implements HasForms
             $files = self::files($this->server());
             $names = array_values(array_unique(array_merge(
                 $names,
-                $this->bepInEx()->backupNames($files, new BackupService($files)),
+                $this->bepInEx()->backupNames($files, new BackupService($files), $this->selectedBepInExFile),
             )));
         } catch (Throwable) {
             return [];
@@ -602,6 +620,77 @@ class WorldSettingsPage extends Page implements HasForms
     private function bepInEx(): BepInExSchemaProvider
     {
         return new BepInExSchemaProvider();
+    }
+
+    private function fillFormFromServer(): void
+    {
+        $files = self::files($this->server());
+        $mods = $this->bepInEx()->plan($files, $this->locale(), $this->selectedBepInExFile);
+        if ($this->selectedBepInExFile === null) {
+            $this->selectedBepInExFile = $mods['selected'];
+            if ($mods['selected'] !== null) {
+                $mods = $this->bepInEx()->plan($files, $this->locale(), $mods['selected']);
+            }
+        }
+
+        $values = [];
+        if ($schema = $this->optionalSchema()) {
+            $values = $this->service()->load($schema, $this->runtime()->env, $this->runtime()->granted, $this->locale())->values;
+        }
+
+        $this->form->fill(array_merge($values, $mods['values']));
+    }
+
+    /** @return array<string, string> */
+    public function bepInExFileOptions(): array
+    {
+        $files = self::files($this->server());
+        $plan = $this->bepInEx()->plan($files, $this->locale(), $this->selectedBepInExFile);
+        $filter = strtolower(trim($this->bepinexFileFilter));
+        $options = [];
+
+        foreach ($plan['files'] as $path) {
+            $label = basename($path);
+            if ($filter !== '' && $path !== $this->selectedBepInExFile && !str_contains(strtolower($label), $filter)) {
+                continue;
+            }
+
+            $options[$path] = $label;
+        }
+
+        return $options;
+    }
+
+    /** @return list<string> */
+    public function missingVariableNames(): array
+    {
+        $schema = $this->optionalSchema();
+        if ($schema === null) {
+            return [];
+        }
+
+        return $this->service()->load($schema, $this->runtime()->env, $this->runtime()->granted, $this->locale())->missingVariables;
+    }
+
+    /** @param list<string> $names */
+    public function missingVariablesMessage(array $names): string
+    {
+        $list = implode(', ', $names);
+
+        return str_starts_with($this->locale(), 'pt')
+            ? 'Nenhuma variável de modificador existe neste servidor: '.$list.'. Adicione essas variáveis ao egg antes de salvar. Esta página não altera o comando de startup.'
+            : 'None of the modifier variables exist on this server yet: '.$list.'. Add those egg variables before saving. This page does not change the startup command.';
+    }
+
+    private function schemaHasFileTarget(GameSchema $schema): bool
+    {
+        foreach ($schema->storage as $storage) {
+            if ($storage->adapter !== 'server_variable') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function runtime(): ServerRuntime
