@@ -24,6 +24,10 @@ return [
     'restored' => 'Backup restaurado.',
     'no_backups' => 'Ainda não há backups.',
     'save_failed' => 'Não foi possível salvar as opções do mundo.',
+    'permission_notice_heading' => 'Permissão necessária',
+    'permission_read_denied' => 'Você não tem permissão para ver estes campos (:permissions). Esta aba fica bloqueada até essa permissão ser concedida.',
+    'permission_write_denied' => 'Você não tem permissão para alterar estas opções.',
+    'permission_field_denied' => 'Você não tem permissão para alterar este campo (:permissions).',
     'bepinex_file' => 'Configuração do mod',
     'bepinex_filter' => 'Filtrar configurações',
 ];

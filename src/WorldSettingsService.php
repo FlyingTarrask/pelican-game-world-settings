@@ -18,6 +18,7 @@ use FlyingTarrask\GameWorldSettings\Schema\GameSchema;
 use FlyingTarrask\GameWorldSettings\Schema\StorageTarget;
 use FlyingTarrask\GameWorldSettings\Schema\ValueComparer;
 use FlyingTarrask\GameWorldSettings\Storage\GuardedWriter;
+use FlyingTarrask\GameWorldSettings\Storage\MapDocument;
 use FlyingTarrask\GameWorldSettings\Storage\PalworldIniParser;
 use FlyingTarrask\GameWorldSettings\Storage\RemoteFileStore;
 use FlyingTarrask\GameWorldSettings\Storage\ServerVariableGateway;
@@ -26,6 +27,8 @@ use FlyingTarrask\GameWorldSettings\Storage\StorageAdapterFactory;
 use FlyingTarrask\GameWorldSettings\Storage\StorageSnapshot;
 use FlyingTarrask\GameWorldSettings\Support\OfflineGuard;
 use FlyingTarrask\GameWorldSettings\Support\PathGuard;
+use FlyingTarrask\GameWorldSettings\Support\PermissionChecker;
+use FlyingTarrask\GameWorldSettings\Support\ServerAccess;
 
 final class WorldSettingsService
 {
@@ -64,6 +67,7 @@ final class WorldSettingsService
         $path = '';
         $existed = false;
         $missingVariables = [];
+        $permissionDenied = [];
 
         foreach ($schema->fields() as $field) {
             $key = $field->storageKey();
@@ -82,6 +86,9 @@ final class WorldSettingsService
                 $notice = $this->storageNotice($snapshot->readOnlyReason, $locale);
                 if (str_starts_with($snapshot->readOnlyReason, 'missing:')) {
                     $missingVariables[] = substr($snapshot->readOnlyReason, 8);
+                }
+                if (str_starts_with($snapshot->readOnlyReason, 'permission:')) {
+                    $permissionDenied[] = $field->id;
                 }
             }
             if ($notice !== null) {
@@ -108,6 +115,7 @@ final class WorldSettingsService
             $features,
             $missingVariables,
             $serverVariables !== [] && count($missingVariables) === count($serverVariables),
+            array_values(array_unique($permissionDenied)),
         );
     }
 
@@ -165,7 +173,9 @@ final class WorldSettingsService
     {
         $names = [];
         foreach ($schema->storage as $storage) {
-            \FlyingTarrask\GameWorldSettings\Support\PermissionChecker::assert($storage->readPermissions, $granted);
+            if (PermissionChecker::missing($storage->readPermissions, $granted) !== []) {
+                continue;
+            }
             $snapshot = $this->adapters()->make($storage)->read($this->files);
             foreach ($this->backups->list($storage, $snapshot->path) as $name) {
                 $names[$name] = true;
@@ -208,7 +218,18 @@ final class WorldSettingsService
         $snapshots = [];
 
         foreach ($schema->storage as $storage) {
-            \FlyingTarrask\GameWorldSettings\Support\PermissionChecker::assert($storage->readPermissions, $granted);
+            $missing = PermissionChecker::missing($storage->readPermissions, $granted);
+            if ($missing !== []) {
+                $snapshots[$storage->id] = new StorageSnapshot(
+                    $storage->path !== '' ? $storage->path : $storage->id,
+                    false,
+                    '',
+                    new MapDocument([]),
+                    'permission:'.implode(', ', $missing),
+                );
+                continue;
+            }
+
             $snapshots[$storage->id] = $this->adapters()->make($storage)->read($this->files);
         }
 
@@ -343,6 +364,12 @@ final class WorldSettingsService
     private function storageNotice(string $reason, string $locale): string
     {
         $portuguese = str_starts_with($locale, 'pt');
+        if (str_starts_with($reason, 'permission:')) {
+            $missing = array_values(array_filter(array_map(trim(...), explode(',', substr($reason, 11)))));
+
+            return ServerAccess::message('permission_read_denied', $missing, $locale);
+        }
+
         if (str_starts_with($reason, 'missing:')) {
             $name = substr($reason, 8);
 
