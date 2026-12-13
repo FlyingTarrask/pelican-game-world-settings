@@ -44,9 +44,16 @@ final class ValheimBepInExAndSevenDtdTest extends TestCase
         self::assertTrue($loaded->values['nomap']);
         self::assertFalse($loaded->values['fire']);
 
-        $service->save($schema, ['preset' => 'hard', 'nomap' => true, 'fire' => true], $runtime, static fn (): ServerRuntime => $runtime);
+        $workbench = $schema->field('noworkbench');
+        self::assertNotNull($workbench);
+        self::assertSame('noworkbench', $workbench->token);
+        self::assertSame('No workbench', $workbench->label['en']);
+        self::assertSame('Sem bancada', $workbench->label['pt-BR']);
+        self::assertFalse($loaded->values['noworkbench']);
+
+        $service->save($schema, ['preset' => 'hard', 'nomap' => true, 'fire' => true, 'noworkbench' => true], $runtime, static fn (): ServerRuntime => $runtime);
         self::assertSame('hard', $gateway->values['GWS_VALHEIM_PRESET']);
-        self::assertSame('nomap fire', $gateway->values['GWS_VALHEIM_SETKEYS']);
+        self::assertSame('nomap fire noworkbench', $gateway->values['GWS_VALHEIM_SETKEYS']);
 
         $preset = $schema->storage('preset');
         self::assertNotNull($preset);

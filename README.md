@@ -5,7 +5,7 @@ Open-source Pelican Panel plugin that reproduces a game's in-game world and diff
 v1.0.0 covers three games. The UI is localized in English and Brazilian Portuguese (`en`, `pt-BR`), following the panel locale and falling back to English.
 
 - **Palworld 1.0.** Seven tabs, 122 fields, presets Casual, Normal, Hard / Difícil, and Hardcore. Edits `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini`. A trailing comma before `)` is kept. A save that does not change the file does not write and does not create a backup. Egg hatch time uses a piecewise slider (0–2 in steps of 0.5, then coarser steps up to 240) so 0.5, 1 and 2 stay easy to pick.
-- **Valheim.** The in-game World Modifiers screen (Normal, Casual, Easy, Hard, Hardcore, Immersive, Hammer Mode, plus combat, death penalty, resources, raids, portals, and the setkeys for no build cost, player-based events, passive enemies, no map, and fire hazards). Values go to dedicated `GWS_VALHEIM_*` egg variables. The plugin does not edit `servers.startup`. If a variable is missing, the field stays read-only and names the variable to add.
+- **Valheim.** The in-game World Modifiers screen (Normal, Casual, Easy, Hard, Hardcore, Immersive, Hammer Mode, plus combat, death penalty, resources, raids, portals, and the setkeys for no build cost, player-based events, passive enemies, no map, fire hazards, and no workbench). Values go to dedicated `GWS_VALHEIM_*` egg variables. The plugin does not edit `servers.startup`. If a variable is missing, the field stays read-only and names the variable to add.
 - **7 Days to Die V 3.4.x.** General, Basic, Advanced, and Multiplayer. `serverconfig.xml` properties stay in place, including comments and unknown properties. Gameplay options are the V3 `SandboxCode` and appear only when that property exists. The codec follows the MIT specification from BoQsc/7dtd-sandbox-code-tools (see `THIRD-PARTY-NOTICES`).
 - **BepInEx.** Any server with `BepInEx/config/*.cfg` gets a Mods / BepInEx tab. Comments and unknown lines are preserved. This is not part of the static JSON DSL.
 
@@ -101,7 +101,7 @@ The plugin never edits `servers.startup`. On an existing Valheim egg, add these 
 | `GWS_VALHEIM_RESOURCES` | `default` | `muchless`, `less`, `default`, `more`, `muchmore`, `most` |
 | `GWS_VALHEIM_RAIDS` | `default` | `none`, `muchless`, `less`, `default`, `more`, `muchmore` |
 | `GWS_VALHEIM_PORTALS` | `default` | `casual`, `default`, `hard`, `veryhard` |
-| `GWS_VALHEIM_SETKEYS` | empty | space-separated `nobuildcost`, `playerevents`, `passivemobs`, `nomap`, `fire` |
+| `GWS_VALHEIM_SETKEYS` | empty | space-separated `nobuildcost`, `playerevents`, `passivemobs`, `nomap`, `fire`, `noworkbench` |
 
 Suggested rules, one per variable: `required|in:...` using the list above. `GWS_VALHEIM_SETKEYS` can be `nullable`.
 
