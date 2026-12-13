@@ -6,6 +6,7 @@ namespace FlyingTarrask\GameWorldSettings;
 
 use FlyingTarrask\GameWorldSettings\Backup\BackupService;
 use FlyingTarrask\GameWorldSettings\Env\ManagedByEnvResolver;
+use FlyingTarrask\GameWorldSettings\Form\SliderScale;
 use FlyingTarrask\GameWorldSettings\Exception\IniParseException;
 use FlyingTarrask\GameWorldSettings\Exception\SchemaException;
 use FlyingTarrask\GameWorldSettings\Runtime\LoadedWorldSettings;
@@ -230,6 +231,14 @@ final class WorldSettingsService
             }
 
             $value = $submitted[$field->id];
+            if ($field->type === 'slider' && is_array($field->constraints['scale'] ?? null) && is_numeric($value) && !is_bool($value)) {
+                $value = SliderScale::snap(
+                    (float) $value,
+                    $field->constraints['scale'],
+                    isset($field->constraints['step']) ? (float) $field->constraints['step'] : null,
+                    isset($field->constraints['precision']) ? (int) $field->constraints['precision'] : null,
+                );
+            }
             ConstraintChecker::assert($field, $value);
 
             if (!$snapshot->document->has($key) && ValueComparer::same($value, $field->default)) {
