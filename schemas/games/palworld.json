@@ -1,0 +1,3303 @@
+{
+  "$schema": "./schema.v1.json",
+  "schemaVersion": "1.0",
+  "id": "palworld",
+  "game": {
+    "name": {
+      "en": "Palworld",
+      "pt-BR": "Palworld"
+    },
+    "version": "1.0"
+  },
+  "match": {
+    "eggNamePatterns": [
+      "(?i)palworld"
+    ],
+    "probeFiles": [
+      "Pal/Saved/Config/LinuxServer/PalWorldSettings.ini",
+      "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+      "DefaultPalWorldSettings.ini"
+    ],
+    "startupPatterns": [
+      "PalServer(-Linux|-Win64)?-Shipping"
+    ]
+  },
+  "storage": [
+    {
+      "id": "palworld_ini",
+      "adapter": "palworld_ini",
+      "requiredPermissions": {
+        "read": [
+          "FileReadContent"
+        ],
+        "write": [
+          "FileReadContent",
+          "FileUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "path": "Pal/Saved/Config/LinuxServer/PalWorldSettings.ini",
+        "fallbackPaths": [
+          "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini"
+        ],
+        "section": "/Script/Pal.PalGameWorldSettings",
+        "wrapper": "OptionSettings"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "casual",
+      "label": {
+        "en": "Casual",
+        "pt-BR": "Casual"
+      },
+      "description": {
+        "en": "In-game Easy preset. Every option stays editable afterwards.",
+        "pt-BR": "Preset Fácil do jogo. Todas as opções continuam editáveis depois."
+      },
+      "mode": "partial",
+      "values": {
+        "ExpRate": 1.3,
+        "PalCaptureRate": 2,
+        "EnemyDropItemRate": 2,
+        "CollectionDropRate": 2,
+        "PalEggDefaultHatchingTime": 0.5,
+        "PlayerDamageRateAttack": 1.5,
+        "PlayerDamageRateDefense": 0.7,
+        "PalDamageRateAttack": 1,
+        "PalDamageRateDefense": 1,
+        "PalSpawnNumRate": 1,
+        "bEnableInvaderEnemy": true,
+        "PlayerStomachDecreaceRate": 1,
+        "PlayerStaminaDecreaceRate": 1,
+        "PlayerAutoHPRegeneRate": 1,
+        "PlayerAutoHpRegeneRateInSleep": 1,
+        "PalStomachDecreaceRate": 1,
+        "PalStaminaDecreaceRate": 1,
+        "PalAutoHPRegeneRate": 1,
+        "PalAutoHpRegeneRateInSleep": 1,
+        "DayTimeSpeedRate": 1,
+        "NightTimeSpeedRate": 1,
+        "CollectionObjectHpRate": 1,
+        "CollectionObjectRespawnSpeedRate": 1,
+        "BuildObjectHpRate": 1,
+        "BuildObjectDamageRate": 1,
+        "BuildObjectDeteriorationDamageRate": 1,
+        "BaseCampWorkerMaxNum": 15,
+        "SupplyDropSpan": 180,
+        "DeathPenalty": "None",
+        "bHardcore": false,
+        "bPalLost": false,
+        "GuildPlayerMaxNum": 20,
+        "bAllowGlobalPalboxExport": true,
+        "bAllowGlobalPalboxImport": true,
+        "DropItemMaxNum": 3000,
+        "FishingDifficultyRate": 0.8
+      }
+    },
+    {
+      "id": "normal",
+      "label": {
+        "en": "Normal",
+        "pt-BR": "Normal"
+      },
+      "description": {
+        "en": "In-game Normal preset.",
+        "pt-BR": "Preset Normal do jogo."
+      },
+      "isDefault": true,
+      "mode": "partial",
+      "values": {
+        "ExpRate": 1,
+        "PalCaptureRate": 1,
+        "EnemyDropItemRate": 1,
+        "CollectionDropRate": 1,
+        "PalEggDefaultHatchingTime": 1,
+        "PlayerDamageRateAttack": 1,
+        "PlayerDamageRateDefense": 1,
+        "PalDamageRateAttack": 1,
+        "PalDamageRateDefense": 1,
+        "PalSpawnNumRate": 1,
+        "bEnableInvaderEnemy": true,
+        "PlayerStomachDecreaceRate": 1,
+        "PlayerStaminaDecreaceRate": 1,
+        "PlayerAutoHPRegeneRate": 1,
+        "PlayerAutoHpRegeneRateInSleep": 1,
+        "PalStomachDecreaceRate": 1,
+        "PalStaminaDecreaceRate": 1,
+        "PalAutoHPRegeneRate": 1,
+        "PalAutoHpRegeneRateInSleep": 1,
+        "DayTimeSpeedRate": 1,
+        "NightTimeSpeedRate": 1,
+        "CollectionObjectHpRate": 1,
+        "CollectionObjectRespawnSpeedRate": 1,
+        "BuildObjectHpRate": 1,
+        "BuildObjectDamageRate": 1,
+        "BuildObjectDeteriorationDamageRate": 1,
+        "BaseCampWorkerMaxNum": 15,
+        "SupplyDropSpan": 180,
+        "DeathPenalty": "Item",
+        "bHardcore": false,
+        "bPalLost": false,
+        "GuildPlayerMaxNum": 20,
+        "bAllowGlobalPalboxExport": true,
+        "bAllowGlobalPalboxImport": true,
+        "DropItemMaxNum": 3000,
+        "FishingDifficultyRate": 1
+      }
+    },
+    {
+      "id": "hard",
+      "label": {
+        "en": "Hard",
+        "pt-BR": "Difícil"
+      },
+      "description": {
+        "en": "In-game Hard preset.",
+        "pt-BR": "Preset Difícil do jogo."
+      },
+      "mode": "partial",
+      "values": {
+        "ExpRate": 0.8,
+        "PalCaptureRate": 0.8,
+        "EnemyDropItemRate": 0.5,
+        "CollectionDropRate": 0.5,
+        "PalEggDefaultHatchingTime": 2,
+        "PlayerDamageRateAttack": 0.5,
+        "PlayerDamageRateDefense": 1.5,
+        "PalDamageRateAttack": 1,
+        "PalDamageRateDefense": 1,
+        "PalSpawnNumRate": 1,
+        "bEnableInvaderEnemy": true,
+        "PlayerStomachDecreaceRate": 1,
+        "PlayerStaminaDecreaceRate": 1,
+        "PlayerAutoHPRegeneRate": 1,
+        "PlayerAutoHpRegeneRateInSleep": 1,
+        "PalStomachDecreaceRate": 1,
+        "PalStaminaDecreaceRate": 1,
+        "PalAutoHPRegeneRate": 1,
+        "PalAutoHpRegeneRateInSleep": 1,
+        "DayTimeSpeedRate": 1,
+        "NightTimeSpeedRate": 1,
+        "CollectionObjectHpRate": 1,
+        "CollectionObjectRespawnSpeedRate": 1,
+        "BuildObjectHpRate": 1,
+        "BuildObjectDamageRate": 1,
+        "BuildObjectDeteriorationDamageRate": 1,
+        "BaseCampWorkerMaxNum": 15,
+        "SupplyDropSpan": 180,
+        "DeathPenalty": "All",
+        "bHardcore": false,
+        "bPalLost": false,
+        "GuildPlayerMaxNum": 20,
+        "bAllowGlobalPalboxExport": true,
+        "bAllowGlobalPalboxImport": true,
+        "DropItemMaxNum": 3000,
+        "FishingDifficultyRate": 1
+      }
+    },
+    {
+      "id": "hardcore",
+      "label": {
+        "en": "Hardcore",
+        "pt-BR": "Hardcore"
+      },
+      "description": {
+        "en": "In-game Hardcore preset: character deletion on death, Pal permadeath, Global Palbox locked.",
+        "pt-BR": "Preset Hardcore do jogo: personagem apagado ao morrer, morte permanente de Pals, Palbox Global bloqueada."
+      },
+      "mode": "partial",
+      "values": {
+        "ExpRate": 0.8,
+        "PalCaptureRate": 0.8,
+        "EnemyDropItemRate": 1,
+        "CollectionDropRate": 1,
+        "PalEggDefaultHatchingTime": 2,
+        "PlayerDamageRateAttack": 0.5,
+        "PlayerDamageRateDefense": 2,
+        "PalDamageRateAttack": 1,
+        "PalDamageRateDefense": 1,
+        "PalSpawnNumRate": 1,
+        "bEnableInvaderEnemy": true,
+        "PlayerStomachDecreaceRate": 1,
+        "PlayerStaminaDecreaceRate": 1,
+        "PlayerAutoHPRegeneRate": 1,
+        "PlayerAutoHpRegeneRateInSleep": 1,
+        "PalStomachDecreaceRate": 1,
+        "PalStaminaDecreaceRate": 1,
+        "PalAutoHPRegeneRate": 1,
+        "PalAutoHpRegeneRateInSleep": 1,
+        "DayTimeSpeedRate": 1,
+        "NightTimeSpeedRate": 1,
+        "CollectionObjectHpRate": 1,
+        "CollectionObjectRespawnSpeedRate": 1,
+        "BuildObjectHpRate": 1,
+        "BuildObjectDamageRate": 1,
+        "BuildObjectDeteriorationDamageRate": 1,
+        "BaseCampWorkerMaxNum": 15,
+        "SupplyDropSpan": 180,
+        "DeathPenalty": "All",
+        "bHardcore": true,
+        "bPalLost": true,
+        "GuildPlayerMaxNum": 20,
+        "bAllowGlobalPalboxExport": false,
+        "bAllowGlobalPalboxImport": false,
+        "DropItemMaxNum": 3000,
+        "FishingDifficultyRate": 1
+      }
+    }
+  ],
+  "tabs": [
+    {
+      "id": "progression",
+      "label": {
+        "en": "Progression rates",
+        "pt-BR": "Taxas de progressão"
+      },
+      "sections": [
+        {
+          "id": "progression.main",
+          "fields": [
+            {
+              "id": "ExpRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ExpRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "EXP rate",
+                "pt-BR": "Taxa de EXP"
+              },
+              "description": {
+                "en": "Multiplies all experience gained by players and Pals.",
+                "pt-BR": "Multiplica toda a experiência ganha por jogadores e Pals."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 20,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "EXP_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalCaptureRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalCaptureRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal capture rate",
+                "pt-BR": "Taxa de captura de Pals"
+              },
+              "description": {
+                "en": "Multiplies the catch chance of every sphere throw.",
+                "pt-BR": "Multiplica a chance de captura de cada esfera lançada."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 2,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_CAPTURE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "EnemyDropItemRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "EnemyDropItemRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Enemy drop rate",
+                "pt-BR": "Taxa de itens derrubados por inimigos"
+              },
+              "description": {
+                "en": "Multiplies item drops from defeated Pals and humans.",
+                "pt-BR": "Multiplica os itens derrubados por Pals e humanos derrotados."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "ENEMY_DROP_ITEM_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "CollectionDropRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "CollectionDropRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Gathering drop rate",
+                "pt-BR": "Taxa de itens coletáveis"
+              },
+              "description": {
+                "en": "Multiplies yields from trees, rocks and other nodes.",
+                "pt-BR": "Multiplica o que se obtém de árvores, pedras e outros recursos."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "COLLECTION_DROP_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalEggDefaultHatchingTime",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalEggDefaultHatchingTime",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Egg hatch time",
+                "pt-BR": "Tempo de incubação de ovos"
+              },
+              "description": {
+                "en": "Time for a huge egg to hatch; smaller eggs scale down from it. In 1.0 the shipped default is 1 and presets use 0.5 / 1 / 2.",
+                "pt-BR": "Tempo para chocar um ovo enorme; ovos menores escalam a partir dele. Na 1.0 o padrão distribuído é 1 e os presets usam 0,5 / 1 / 2."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "max": 240,
+                "step": 0.5,
+                "precision": 1,
+                "scale": [
+                  {
+                    "percent": 0,
+                    "value": 0,
+                    "step": 0.5
+                  },
+                  {
+                    "percent": 30,
+                    "value": 2,
+                    "step": 1
+                  },
+                  {
+                    "percent": 65,
+                    "value": 24,
+                    "step": 6
+                  },
+                  {
+                    "percent": 100,
+                    "value": 240
+                  }
+                ]
+              },
+              "managedByEnv": {
+                "env": "PAL_EGG_DEFAULT_HATCHING_TIME",
+                "behavior": "readonly"
+              },
+              "notes": "Unit/range ambiguous in 1.0: official server docs still say 'hours', wiki 0.7.1 slider 0-240 h, but 1.0 default is 1.000000 and presets are x0.5/x1/x2. Verify in-game."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combat",
+      "label": {
+        "en": "Combat",
+        "pt-BR": "Combate"
+      },
+      "sections": [
+        {
+          "id": "combat.main",
+          "fields": [
+            {
+              "id": "PlayerDamageRateAttack",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PlayerDamageRateAttack",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Player damage dealt",
+                "pt-BR": "Dano causado pelo jogador"
+              },
+              "description": {
+                "en": "Multiplies damage players deal.",
+                "pt-BR": "Multiplica o dano causado pelos jogadores."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PLAYER_DAMAGE_RATE_ATTACK",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PlayerDamageRateDefense",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PlayerDamageRateDefense",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Player damage taken",
+                "pt-BR": "Dano recebido pelo jogador"
+              },
+              "description": {
+                "en": "Multiplies damage players receive.",
+                "pt-BR": "Multiplica o dano recebido pelos jogadores."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PLAYER_DAMAGE_RATE_DEFENSE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalDamageRateAttack",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalDamageRateAttack",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal damage dealt",
+                "pt-BR": "Dano causado pelos Pals"
+              },
+              "description": {
+                "en": "Multiplies damage Pals deal.",
+                "pt-BR": "Multiplica o dano causado pelos Pals."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_DAMAGE_RATE_ATTACK",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalDamageRateDefense",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalDamageRateDefense",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal damage taken",
+                "pt-BR": "Dano recebido pelos Pals"
+              },
+              "description": {
+                "en": "Multiplies damage Pals receive.",
+                "pt-BR": "Multiplica o dano recebido pelos Pals."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_DAMAGE_RATE_DEFENSE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalSpawnNumRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalSpawnNumRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal spawn count",
+                "pt-BR": "Quantidade de Pals que aparecem"
+              },
+              "description": {
+                "en": "Multiplies how many wild Pals spawn. Affects performance.",
+                "pt-BR": "Multiplica quantos Pals selvagens aparecem. Afeta o desempenho."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_SPAWN_NUM_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnableInvaderEnemy",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableInvaderEnemy",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Base raids",
+                "pt-BR": "Invasões à base"
+              },
+              "description": {
+                "en": "Whether raid parties attack your base.",
+                "pt-BR": "Define se grupos de invasores atacam sua base."
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "ENABLE_ENEMY",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "survival",
+      "label": {
+        "en": "Survival",
+        "pt-BR": "Sobrevivência"
+      },
+      "sections": [
+        {
+          "id": "survival.player",
+          "label": {
+            "en": "Player",
+            "pt-BR": "Jogador"
+          },
+          "fields": [
+            {
+              "id": "PlayerStomachDecreaceRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PlayerStomachDecreaceRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Player hunger drain",
+                "pt-BR": "Consumo de fome do jogador"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PLAYER_STOMACH_DECREACE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PlayerStaminaDecreaceRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PlayerStaminaDecreaceRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Player stamina drain",
+                "pt-BR": "Consumo de vigor do jogador"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PLAYER_STAMINA_DECREACE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PlayerAutoHPRegeneRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PlayerAutoHPRegeneRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Player HP regen",
+                "pt-BR": "Regeneração de vida do jogador"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PLAYER_AUTO_HP_REGENE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PlayerAutoHpRegeneRateInSleep",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PlayerAutoHpRegeneRateInSleep",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Player HP regen while sleeping",
+                "pt-BR": "Regeneração de vida do jogador dormindo"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PLAYER_AUTO_HP_REGENE_RATE_IN_SLEEP",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        },
+        {
+          "id": "survival.pals",
+          "label": {
+            "en": "Pals",
+            "pt-BR": "Pals"
+          },
+          "fields": [
+            {
+              "id": "PalStomachDecreaceRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalStomachDecreaceRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal hunger drain",
+                "pt-BR": "Consumo de fome dos Pals"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_STOMACH_DECREACE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalStaminaDecreaceRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalStaminaDecreaceRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal stamina drain",
+                "pt-BR": "Consumo de vigor dos Pals"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_STAMINA_DECREACE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalAutoHPRegeneRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalAutoHPRegeneRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal HP regen",
+                "pt-BR": "Regeneração de vida dos Pals"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_AUTO_HP_REGENE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "PalAutoHpRegeneRateInSleep",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PalAutoHpRegeneRateInSleep",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Pal HP regen in Palbox",
+                "pt-BR": "Regeneração de vida dos Pals na Palbox"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "PAL_AUTO_HP_REGENE_RATE_IN_SLEEP",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world_base",
+      "label": {
+        "en": "World and base",
+        "pt-BR": "Mundo e base"
+      },
+      "sections": [
+        {
+          "id": "world_base.time",
+          "label": {
+            "en": "Time",
+            "pt-BR": "Tempo"
+          },
+          "fields": [
+            {
+              "id": "DayTimeSpeedRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "DayTimeSpeedRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Day speed",
+                "pt-BR": "Velocidade do dia"
+              },
+              "description": {
+                "en": "Higher values make daytime pass faster.",
+                "pt-BR": "Valores maiores fazem o dia passar mais rápido."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "DAY_TIME_SPEED_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "NightTimeSpeedRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "NightTimeSpeedRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Night speed",
+                "pt-BR": "Velocidade da noite"
+              },
+              "description": {
+                "en": "Higher values make night pass faster.",
+                "pt-BR": "Valores maiores fazem a noite passar mais rápido."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "NIGHT_TIME_SPEED_RATE",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        },
+        {
+          "id": "world_base.gathering",
+          "label": {
+            "en": "Gathering",
+            "pt-BR": "Coleta"
+          },
+          "fields": [
+            {
+              "id": "CollectionObjectHpRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "CollectionObjectHpRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Gatherable object HP",
+                "pt-BR": "Vida dos objetos coletáveis"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "COLLECTION_OBJECT_HP_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "CollectionObjectRespawnSpeedRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "CollectionObjectRespawnSpeedRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Gatherable object respawn interval",
+                "pt-BR": "Intervalo de reaparecimento dos coletáveis"
+              },
+              "description": {
+                "en": "Higher is slower.",
+                "pt-BR": "Quanto maior, mais lento."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "COLLECTION_OBJECT_RESPAWN_SPEED_RATE",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        },
+        {
+          "id": "world_base.structures",
+          "label": {
+            "en": "Structures",
+            "pt-BR": "Estruturas"
+          },
+          "fields": [
+            {
+              "id": "BuildObjectHpRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BuildObjectHpRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Structure HP",
+                "pt-BR": "Vida das estruturas"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "BUILD_OBJECT_HP_RATE",
+                "behavior": "readonly"
+              },
+              "notes": "Range not documented for this key; assumed same as BuildObjectDamageRate."
+            },
+            {
+              "id": "BuildObjectDamageRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BuildObjectDamageRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Structure damage taken",
+                "pt-BR": "Dano recebido pelas estruturas"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "BUILD_OBJECT_DAMAGE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "BuildObjectDeteriorationDamageRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BuildObjectDeteriorationDamageRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Structure decay",
+                "pt-BR": "Deterioração das estruturas"
+              },
+              "description": {
+                "en": "0 means no deterioration.",
+                "pt-BR": "0 significa sem deterioração."
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "max": 10,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "BUILD_OBJECT_DETERIORATION_DAMAGE_RATE",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        },
+        {
+          "id": "world_base.base",
+          "label": {
+            "en": "Base",
+            "pt-BR": "Base"
+          },
+          "fields": [
+            {
+              "id": "BaseCampWorkerMaxNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BaseCampWorkerMaxNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Max Pals working at base",
+                "pt-BR": "Máx. de Pals trabalhando na base"
+              },
+              "default": 15,
+              "constraints": {
+                "min": 1,
+                "max": 50,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "BASE_CAMP_WORKER_MAX_NUM",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "SupplyDropSpan",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "SupplyDropSpan",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Supply drop interval",
+                "pt-BR": "Intervalo de entrega de suprimentos"
+              },
+              "default": 180,
+              "constraints": {
+                "min": 1,
+                "step": 1,
+                "unit": {
+                  "en": "minutes",
+                  "pt-BR": "minutos"
+                }
+              },
+              "managedByEnv": {
+                "env": "SUPPLY_DROP_SPAN",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "death_hardcore",
+      "label": {
+        "en": "Death and hardcore",
+        "pt-BR": "Morte e hardcore"
+      },
+      "sections": [
+        {
+          "id": "death_hardcore.main",
+          "fields": [
+            {
+              "id": "DeathPenalty",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "DeathPenalty",
+                "codec": "enum"
+              },
+              "type": "select",
+              "label": {
+                "en": "Death penalty",
+                "pt-BR": "Penalidade de morte"
+              },
+              "default": "Item",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "None",
+                    "label": {
+                      "en": "No drops",
+                      "pt-BR": "Não derruba nada"
+                    }
+                  },
+                  {
+                    "value": "Item",
+                    "label": {
+                      "en": "Drop all items except equipment",
+                      "pt-BR": "Derruba todos os itens, exceto equipamentos"
+                    }
+                  },
+                  {
+                    "value": "ItemAndEquipment",
+                    "label": {
+                      "en": "Drop all items",
+                      "pt-BR": "Derruba todos os itens"
+                    }
+                  },
+                  {
+                    "value": "EquipmentAndItemAndRandomPal",
+                    "label": {
+                      "en": "Drop all items and one random Pal on team",
+                      "pt-BR": "Derruba todos os itens e um Pal aleatório da equipe"
+                    }
+                  },
+                  {
+                    "value": "All",
+                    "label": {
+                      "en": "Drop all items and all Pals on team",
+                      "pt-BR": "Derruba todos os itens e todos os Pals da equipe"
+                    }
+                  }
+                ]
+              },
+              "managedByEnv": {
+                "env": "DEATH_PENALTY",
+                "behavior": "readonly"
+              },
+              "notes": "EquipmentAndItemAndRandomPal is reported by palworld-db.com; official docs list only None/Item/ItemAndEquipment/All. Verify in-game."
+            },
+            {
+              "id": "bHardcore",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bHardcore",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Hardcore",
+                "pt-BR": "Hardcore"
+              },
+              "description": {
+                "en": "Characters cannot respawn after death.",
+                "pt-BR": "Personagens não podem renascer após morrer."
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "HARDCORE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bPalLost",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bPalLost",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Pal permadeath",
+                "pt-BR": "Morte permanente de Pals"
+              },
+              "description": {
+                "en": "Pals that die are gone permanently.",
+                "pt-BR": "Pals que morrem são perdidos permanentemente."
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "PAL_LOST",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bCharacterRecreateInHardcore",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bCharacterRecreateInHardcore",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow character recreation in Hardcore",
+                "pt-BR": "Permitir recriar personagem no Hardcore"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "CHARACTER_RECREATE_IN_HARDCORE",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multiplayer",
+      "label": {
+        "en": "Multiplayer",
+        "pt-BR": "Multijogador"
+      },
+      "sections": [
+        {
+          "id": "multiplayer.main",
+          "fields": [
+            {
+              "id": "GuildPlayerMaxNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "GuildPlayerMaxNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Max guild members",
+                "pt-BR": "Máx. de membros por guilda"
+              },
+              "default": 20,
+              "constraints": {
+                "min": 1,
+                "max": 100,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "GUILD_PLAYER_MAX_NUM",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bAllowGlobalPalboxExport",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowGlobalPalboxExport",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Global Palbox export",
+                "pt-BR": "Exportar para a Palbox Global"
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "ALLOW_GLOBAL_PALBOX_EXPORT",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bAllowGlobalPalboxImport",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowGlobalPalboxImport",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Global Palbox import",
+                "pt-BR": "Importar da Palbox Global"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "ALLOW_GLOBAL_PALBOX_IMPORT",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "DropItemMaxNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "DropItemMaxNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Max dropped items",
+                "pt-BR": "Máx. de itens derrubados no mundo"
+              },
+              "default": 3000,
+              "constraints": {
+                "min": 0,
+                "max": 5000,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "DROP_ITEM_MAX_NUM",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "label": {
+        "en": "Advanced",
+        "pt-BR": "Avançado"
+      },
+      "advanced": true,
+      "sections": [
+        {
+          "id": "advanced.egg_managed",
+          "label": {
+            "en": "Managed by the egg (read-only)",
+            "pt-BR": "Gerenciado pelo egg (somente leitura)"
+          },
+          "fields": [
+            {
+              "id": "ServerName",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ServerName",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Server name",
+                "pt-BR": "Nome do servidor"
+              },
+              "default": "Default Palworld Server",
+              "constraints": {
+                "maxLength": 64
+              },
+              "managedByEnv": {
+                "env": "SERVER_NAME",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              }
+            },
+            {
+              "id": "ServerDescription",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ServerDescription",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Server description",
+                "pt-BR": "Descrição do servidor"
+              },
+              "default": "",
+              "constraints": {
+                "maxLength": 128
+              },
+              "managedByEnv": {
+                "env": "SERVER_DESCRIPTION",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              }
+            },
+            {
+              "id": "ServerPassword",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ServerPassword",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Server password",
+                "pt-BR": "Senha do servidor"
+              },
+              "default": "",
+              "managedByEnv": {
+                "env": "SERVER_PASSWORD",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              },
+              "sensitive": true
+            },
+            {
+              "id": "AdminPassword",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "AdminPassword",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Admin password",
+                "pt-BR": "Senha de administrador"
+              },
+              "default": "",
+              "managedByEnv": {
+                "env": "ADMIN_PASSWORD",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              },
+              "sensitive": true
+            },
+            {
+              "id": "ServerPlayerMaxNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ServerPlayerMaxNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Max players",
+                "pt-BR": "Máx. de jogadores"
+              },
+              "default": 32,
+              "constraints": {
+                "min": 1,
+                "max": 32,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "MAX_PLAYERS",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              }
+            },
+            {
+              "id": "CrossplayPlatforms",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "CrossplayPlatforms",
+                "codec": "paren_list"
+              },
+              "type": "multiselect",
+              "label": {
+                "en": "Crossplay platforms",
+                "pt-BR": "Plataformas de crossplay"
+              },
+              "default": [
+                "Steam",
+                "Xbox",
+                "PS5",
+                "Mac"
+              ],
+              "constraints": {
+                "options": [
+                  {
+                    "value": "Steam",
+                    "label": {
+                      "en": "Steam",
+                      "pt-BR": "Steam"
+                    }
+                  },
+                  {
+                    "value": "Xbox",
+                    "label": {
+                      "en": "Xbox",
+                      "pt-BR": "Xbox"
+                    }
+                  },
+                  {
+                    "value": "PS5",
+                    "label": {
+                      "en": "PS5",
+                      "pt-BR": "PS5"
+                    }
+                  },
+                  {
+                    "value": "Mac",
+                    "label": {
+                      "en": "Mac",
+                      "pt-BR": "Mac"
+                    }
+                  }
+                ]
+              },
+              "managedByEnv": {
+                "env": "CROSSPLAY_PLATFORMS",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              }
+            },
+            {
+              "id": "PublicIP",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PublicIP",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Public IP",
+                "pt-BR": "IP público"
+              },
+              "default": "",
+              "managedByEnv": {
+                "env": [
+                  "PUBLIC_IP",
+                  "SERVER_IP"
+                ],
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              },
+              "advanced": true
+            },
+            {
+              "id": "PublicPort",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PublicPort",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Public port",
+                "pt-BR": "Porta pública"
+              },
+              "default": 8211,
+              "constraints": {
+                "min": 1,
+                "max": 65535,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "SERVER_PORT",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              },
+              "advanced": true
+            },
+            {
+              "id": "RCONEnabled",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RCONEnabled",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "RCON enabled",
+                "pt-BR": "RCON ativado"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "RCON_ENABLE",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              },
+              "advanced": true
+            },
+            {
+              "id": "RCONPort",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RCONPort",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "RCON port",
+                "pt-BR": "Porta RCON"
+              },
+              "default": 25575,
+              "constraints": {
+                "min": 1,
+                "max": 65535,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "RCON_PORT",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg's startup variables; change it on the Startup page.",
+                  "pt-BR": "Gerenciado pelas variáveis de inicialização do egg; altere na página Inicialização."
+                }
+              },
+              "advanced": true
+            }
+          ]
+        },
+        {
+          "id": "advanced.rates",
+          "label": {
+            "en": "Other rates",
+            "pt-BR": "Outras taxas"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "Difficulty",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "Difficulty",
+                "codec": "raw_string"
+              },
+              "type": "readonly",
+              "label": {
+                "en": "Difficulty (legacy)",
+                "pt-BR": "Dificuldade (legado)"
+              },
+              "default": "None",
+              "managedByEnv": {
+                "env": "DIFFICULTY",
+                "behavior": "readonly"
+              },
+              "notes": "Legacy key; 1.0 default None."
+            },
+            {
+              "id": "WorkSpeedRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "WorkSpeedRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Work speed",
+                "pt-BR": "Velocidade de trabalho"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "WORK_SPEED_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "ItemWeightRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ItemWeightRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Item weight",
+                "pt-BR": "Peso dos itens"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "max": 10,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "ITEM_WEIGHT_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "EquipmentDurabilityDamageRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "EquipmentDurabilityDamageRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Equipment durability loss",
+                "pt-BR": "Perda de durabilidade dos equipamentos"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "max": 5,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "EQUIPMENT_DURABILITY_DAMAGE_RATE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "ItemCorruptionMultiplier",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ItemCorruptionMultiplier",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Item decay rate",
+                "pt-BR": "Taxa de deterioração dos itens"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "max": 10,
+                "step": 0.1,
+                "precision": 1
+              },
+              "managedByEnv": {
+                "env": "ITEM_CORRUPTION_MULTIPLIER",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "MonsterFarmActionSpeedRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "MonsterFarmActionSpeedRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Ranch production speed",
+                "pt-BR": "Velocidade de produção do Rancho"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.5,
+                "max": 3,
+                "step": 0.1,
+                "precision": 1
+              }
+            },
+            {
+              "id": "FishingDifficultyRate",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "FishingDifficultyRate",
+                "codec": "float_fixed6"
+              },
+              "type": "slider",
+              "label": {
+                "en": "Fishing difficulty",
+                "pt-BR": "Dificuldade da pesca"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0.1,
+                "max": 1,
+                "step": 0.1,
+                "precision": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced.features",
+          "label": {
+            "en": "Gameplay features",
+            "pt-BR": "Recursos de jogo"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "EnablePredatorBossPal",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "EnablePredatorBossPal",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Enable Predator Pals",
+                "pt-BR": "Ativar Pals Predadores"
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "ENABLE_PREDATOR_BOSS_PAL",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnableFastTravel",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableFastTravel",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Enable fast travel",
+                "pt-BR": "Ativar viagem rápida"
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "ENABLE_FAST_TRAVEL",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnableFastTravelOnlyBaseCamp",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableFastTravelOnlyBaseCamp",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Fast travel only between bases",
+                "pt-BR": "Viagem rápida só entre bases"
+              },
+              "default": false,
+              "dependsOn": {
+                "field": "bEnableFastTravel",
+                "equals": true
+              }
+            },
+            {
+              "id": "bIsStartLocationSelectByMap",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bIsStartLocationSelectByMap",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Choose starting location on map",
+                "pt-BR": "Escolher local inicial no mapa"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "IS_START_LOCATION_SELECT_BY_MAP",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bBuildAreaLimit",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bBuildAreaLimit",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Restrict building near structures",
+                "pt-BR": "Restringir construção perto de estruturas"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "BUILD_AREA_LIMIT",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bAllowEnemyCampSpawnNearBaseCamp",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowEnemyCampSpawnNearBaseCamp",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow enemy camps near bases",
+                "pt-BR": "Permitir acampamentos inimigos perto das bases"
+              },
+              "default": false
+            },
+            {
+              "id": "bEnableAimAssistPad",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableAimAssistPad",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Aim assist (controller)",
+                "pt-BR": "Assistência de mira (controle)"
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "ENABLE_AIM_ASSIST_PAD",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnableAimAssistKeyboard",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableAimAssistKeyboard",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Aim assist (keyboard/mouse)",
+                "pt-BR": "Assistência de mira (teclado/mouse)"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "ENABLE_AIM_ASSIST_KEYBOARD",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced.building",
+          "label": {
+            "en": "Building",
+            "pt-BR": "Construção"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "MaxBuildingLimitNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "MaxBuildingLimitNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Building limit (0 = unlimited)",
+                "pt-BR": "Limite de construções (0 = ilimitado)"
+              },
+              "default": 0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "zeroLabel": {
+                  "en": "Unlimited",
+                  "pt-BR": "Ilimitado"
+                }
+              },
+              "managedByEnv": {
+                "env": "MAX_BUILDING_LIMIT_NUM",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "MaxBuildingLimitNumPerPlayer",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "MaxBuildingLimitNumPerPlayer",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Building limit per player (0 = unlimited)",
+                "pt-BR": "Limite de construções por jogador (0 = ilimitado)"
+              },
+              "default": 0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "zeroLabel": {
+                  "en": "Unlimited",
+                  "pt-BR": "Ilimitado"
+                }
+              }
+            },
+            {
+              "id": "bEnableBuildingPlayerUIdDisplay",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableBuildingPlayerUIdDisplay",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Show builder's player ID on structures",
+                "pt-BR": "Mostrar ID do construtor nas estruturas"
+              },
+              "default": false
+            },
+            {
+              "id": "BuildingNameDisplayCacheTTLSeconds",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BuildingNameDisplayCacheTTLSeconds",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Building name display cache TTL",
+                "pt-BR": "TTL do cache de nomes de construções"
+              },
+              "default": 60,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "seconds",
+                  "pt-BR": "segundos"
+                }
+              },
+              "advanced": true
+            }
+          ]
+        },
+        {
+          "id": "advanced.guilds",
+          "label": {
+            "en": "Bases and guilds",
+            "pt-BR": "Bases e guildas"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "BaseCampMaxNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BaseCampMaxNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Total bases on server",
+                "pt-BR": "Total de bases no servidor"
+              },
+              "default": 128,
+              "constraints": {
+                "min": 0,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "BASE_CAMP_MAX_NUM",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "BaseCampMaxNumInGuild",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BaseCampMaxNumInGuild",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Max bases per guild",
+                "pt-BR": "Máx. de bases por guilda"
+              },
+              "default": 4,
+              "constraints": {
+                "min": 1,
+                "max": 10,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "BASE_CAMP_MAX_NUM_IN_GUILD",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bAutoResetGuildNoOnlinePlayers",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAutoResetGuildNoOnlinePlayers",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Auto-delete guilds with no logins",
+                "pt-BR": "Excluir automaticamente guildas sem login"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "AUTO_RESET_GUILD_NO_ONLINE_PLAYERS",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "AutoResetGuildTimeNoOnlinePlayers",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "AutoResetGuildTimeNoOnlinePlayers",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Time until offline guilds are deleted",
+                "pt-BR": "Tempo até excluir guildas offline"
+              },
+              "default": 72.0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "hours",
+                  "pt-BR": "horas"
+                }
+              },
+              "managedByEnv": {
+                "env": "AUTO_RESET_GUILD_TIME_NO_ONLINE_PLAYERS",
+                "behavior": "readonly"
+              },
+              "dependsOn": {
+                "field": "bAutoResetGuildNoOnlinePlayers",
+                "equals": true
+              }
+            },
+            {
+              "id": "GuildRejoinCooldownMinutes",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "GuildRejoinCooldownMinutes",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Guild rejoin cooldown",
+                "pt-BR": "Espera para voltar a uma guilda"
+              },
+              "default": 0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "minutes",
+                  "pt-BR": "minutos"
+                }
+              }
+            },
+            {
+              "id": "AutoTransferMasterCheckIntervalSeconds",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "AutoTransferMasterCheckIntervalSeconds",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Guild master auto-transfer check interval",
+                "pt-BR": "Intervalo de verificação de transferência de líder"
+              },
+              "default": 3600.0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "seconds",
+                  "pt-BR": "segundos"
+                }
+              },
+              "advanced": true
+            },
+            {
+              "id": "AutoTransferMasterThresholdDays",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "AutoTransferMasterThresholdDays",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Guild master auto-transfer threshold",
+                "pt-BR": "Prazo para transferência automática de líder"
+              },
+              "default": 14,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "days",
+                  "pt-BR": "dias"
+                }
+              }
+            },
+            {
+              "id": "MaxGuildsPerFrame",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "MaxGuildsPerFrame",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Max guilds processed per frame",
+                "pt-BR": "Máx. de guildas processadas por quadro"
+              },
+              "default": 10,
+              "constraints": {
+                "min": 1,
+                "step": 1
+              },
+              "advanced": true
+            },
+            {
+              "id": "bInvisibleOtherGuildBaseCampAreaFX",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bInvisibleOtherGuildBaseCampAreaFX",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Hide other guilds' base area circles",
+                "pt-BR": "Ocultar círculos de área de bases de outras guildas"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "INVISIBLE_OTHER_GUILD_BASE",
+                "behavior": "readonly"
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced.stats",
+          "label": {
+            "en": "Stat points",
+            "pt-BR": "Pontos de atributo"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "bAllowEnhanceStat_Health",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowEnhanceStat_Health",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow stat points: HP",
+                "pt-BR": "Permitir pontos de atributo: Vida"
+              },
+              "default": true
+            },
+            {
+              "id": "bAllowEnhanceStat_Attack",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowEnhanceStat_Attack",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow stat points: Attack",
+                "pt-BR": "Permitir pontos de atributo: Ataque"
+              },
+              "default": true
+            },
+            {
+              "id": "bAllowEnhanceStat_Stamina",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowEnhanceStat_Stamina",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow stat points: Stamina",
+                "pt-BR": "Permitir pontos de atributo: Vigor"
+              },
+              "default": true
+            },
+            {
+              "id": "bAllowEnhanceStat_Weight",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowEnhanceStat_Weight",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow stat points: Carry weight",
+                "pt-BR": "Permitir pontos de atributo: Peso"
+              },
+              "default": true
+            },
+            {
+              "id": "bAllowEnhanceStat_WorkSpeed",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowEnhanceStat_WorkSpeed",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow stat points: Work speed",
+                "pt-BR": "Permitir pontos de atributo: Trabalho"
+              },
+              "default": true
+            }
+          ]
+        },
+        {
+          "id": "advanced.pvp",
+          "label": {
+            "en": "PvP",
+            "pt-BR": "PvP"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "bIsPvP",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bIsPvP",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Enable PvP",
+                "pt-BR": "Ativar PvP"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "IS_PVP",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnablePlayerToPlayerDamage",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnablePlayerToPlayerDamage",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Player-to-player damage",
+                "pt-BR": "Dano entre jogadores"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "ENABLE_PLAYER_TO_PLAYER_DAMAGE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnableFriendlyFire",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableFriendlyFire",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Friendly fire",
+                "pt-BR": "Fogo amigo"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "ENABLE_FRIENDLY_FIRE",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnableDefenseOtherGuildPlayer",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableDefenseOtherGuildPlayer",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow defending other guilds' players",
+                "pt-BR": "Permitir defender jogadores de outras guildas"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "ENABLE_DEFENSE_OTHER_GUILD_PLAYER",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bCanPickupOtherGuildDeathPenaltyDrop",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bCanPickupOtherGuildDeathPenaltyDrop",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Pick up other guilds' death drops",
+                "pt-BR": "Pegar itens de morte de outras guildas"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "CAN_PICKUP_OTHER_GUILD_DEATH_PENALTY_DROP",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bDisplayPvPItemNumOnWorldMap_BaseCamp",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bDisplayPvPItemNumOnWorldMap_BaseCamp",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Show PvP items in bases on map",
+                "pt-BR": "Mostrar itens de PvP das bases no mapa"
+              },
+              "default": false
+            },
+            {
+              "id": "bDisplayPvPItemNumOnWorldMap_Player",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bDisplayPvPItemNumOnWorldMap_Player",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Show players and PvP items on map",
+                "pt-BR": "Mostrar jogadores e itens de PvP no mapa"
+              },
+              "default": false
+            },
+            {
+              "id": "bAdditionalDropItemWhenPlayerKillingInPvPMode",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAdditionalDropItemWhenPlayerKillingInPvPMode",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Extra item drop on PvP kill",
+                "pt-BR": "Item extra ao matar jogador no PvP"
+              },
+              "default": false
+            },
+            {
+              "id": "AdditionalDropItemWhenPlayerKillingInPvPMode",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "AdditionalDropItemWhenPlayerKillingInPvPMode",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Extra PvP drop item ID",
+                "pt-BR": "ID do item extra no PvP"
+              },
+              "default": "PlayerDropItem",
+              "constraints": {
+                "pattern": "^[A-Za-z0-9_]+$"
+              },
+              "dependsOn": {
+                "field": "bAdditionalDropItemWhenPlayerKillingInPvPMode",
+                "equals": true
+              }
+            },
+            {
+              "id": "AdditionalDropItemNumWhenPlayerKillingInPvPMode",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "AdditionalDropItemNumWhenPlayerKillingInPvPMode",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Extra PvP drop amount",
+                "pt-BR": "Quantidade do item extra no PvP"
+              },
+              "default": 1,
+              "constraints": {
+                "min": 0,
+                "step": 1
+              },
+              "dependsOn": {
+                "field": "bAdditionalDropItemWhenPlayerKillingInPvPMode",
+                "equals": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced.respawn",
+          "label": {
+            "en": "Respawn and logout",
+            "pt-BR": "Renascimento e saída"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "BlockRespawnTime",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BlockRespawnTime",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Respawn cooldown",
+                "pt-BR": "Espera para renascer"
+              },
+              "default": 5.0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "seconds",
+                  "pt-BR": "segundos"
+                }
+              }
+            },
+            {
+              "id": "RespawnPenaltyDurationThreshold",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RespawnPenaltyDurationThreshold",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Respawn penalty survival threshold",
+                "pt-BR": "Limite de sobrevivência da penalidade de renascimento"
+              },
+              "default": 0.0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "seconds",
+                  "pt-BR": "segundos"
+                }
+              },
+              "advanced": true
+            },
+            {
+              "id": "RespawnPenaltyTimeScale",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RespawnPenaltyTimeScale",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Respawn cooldown multiplier",
+                "pt-BR": "Multiplicador da espera para renascer"
+              },
+              "default": 2.0,
+              "constraints": {
+                "min": 0,
+                "step": 0.1,
+                "precision": 1
+              },
+              "advanced": true
+            },
+            {
+              "id": "bExistPlayerAfterLogout",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bExistPlayerAfterLogout",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Players sleep in place after logout",
+                "pt-BR": "Jogadores dormem no local ao sair"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "EXIST_PLAYER_AFTER_LOGOUT",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bEnableNonLoginPenalty",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableNonLoginPenalty",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Non-login penalty",
+                "pt-BR": "Penalidade por falta de login"
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "ENABLE_NON_LOGIN_PENALTY",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bIsMultiplay",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bIsMultiplay",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Multiplay (co-op invite)",
+                "pt-BR": "Multijogador (convite co-op)"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "IS_MULTIPLAY",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "CoopPlayerMaxNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "CoopPlayerMaxNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Co-op player limit",
+                "pt-BR": "Limite de jogadores co-op"
+              },
+              "default": 4,
+              "constraints": {
+                "min": 1,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "COOP_PLAYER_MAX_NUM",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            }
+          ]
+        },
+        {
+          "id": "advanced.randomizer",
+          "label": {
+            "en": "Pal randomizer",
+            "pt-BR": "Aleatorizador de Pals"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "RandomizerType",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RandomizerType",
+                "codec": "enum"
+              },
+              "type": "select",
+              "label": {
+                "en": "Pal spawn randomizer",
+                "pt-BR": "Aleatorização de aparição de Pals"
+              },
+              "default": "None",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "None",
+                    "label": {
+                      "en": "No randomization",
+                      "pt-BR": "Sem aleatorização"
+                    }
+                  },
+                  {
+                    "value": "Region",
+                    "label": {
+                      "en": "Randomize per region",
+                      "pt-BR": "Aleatorizar por região"
+                    }
+                  },
+                  {
+                    "value": "All",
+                    "label": {
+                      "en": "Fully randomized",
+                      "pt-BR": "Totalmente aleatório"
+                    }
+                  }
+                ]
+              },
+              "managedByEnv": {
+                "env": "RANDOMIZER_TYPE",
+                "behavior": "readonly"
+              },
+              "lockedAfterCreation": true
+            },
+            {
+              "id": "RandomizerSeed",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RandomizerSeed",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Randomizer seed",
+                "pt-BR": "Semente da aleatorização"
+              },
+              "default": "",
+              "managedByEnv": {
+                "env": "RANDOMIZER_SEED",
+                "behavior": "readonly"
+              },
+              "lockedAfterCreation": true,
+              "dependsOn": {
+                "field": "RandomizerType",
+                "notEquals": "None"
+              }
+            },
+            {
+              "id": "bIsRandomizerPalLevelRandom",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bIsRandomizerPalLevelRandom",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Fully random wild Pal levels",
+                "pt-BR": "Níveis de Pals selvagens totalmente aleatórios"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "IS_RANDOMIZER_PAL_LEVEL_RANDOM",
+                "behavior": "readonly"
+              },
+              "dependsOn": {
+                "field": "RandomizerType",
+                "notEquals": "None"
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced.tech_voice",
+          "label": {
+            "en": "Technology and voice chat",
+            "pt-BR": "Tecnologia e chat de voz"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "DenyTechnologyList",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "DenyTechnologyList",
+                "codec": "paren_list_quoted"
+              },
+              "type": "text",
+              "label": {
+                "en": "Disabled technologies",
+                "pt-BR": "Tecnologias desativadas"
+              },
+              "description": {
+                "en": "Technology IDs, comma-separated.",
+                "pt-BR": "IDs de tecnologias, separados por vírgula."
+              },
+              "default": [],
+              "advanced": true
+            },
+            {
+              "id": "bEnableVoiceChat",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bEnableVoiceChat",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "In-game voice chat",
+                "pt-BR": "Chat de voz no jogo"
+              },
+              "default": false
+            },
+            {
+              "id": "VoiceChatMaxVolumeDistance",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "VoiceChatMaxVolumeDistance",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Voice chat full-volume distance",
+                "pt-BR": "Distância de volume máximo do chat de voz"
+              },
+              "default": 3000.0,
+              "constraints": {
+                "min": 0,
+                "step": 100
+              },
+              "advanced": true
+            },
+            {
+              "id": "VoiceChatZeroVolumeDistance",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "VoiceChatZeroVolumeDistance",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Voice chat zero-volume distance",
+                "pt-BR": "Distância de volume zero do chat de voz"
+              },
+              "default": 15000.0,
+              "constraints": {
+                "min": 0,
+                "step": 100
+              },
+              "advanced": true
+            }
+          ]
+        },
+        {
+          "id": "advanced.drops_perf",
+          "label": {
+            "en": "Drops, saves and performance",
+            "pt-BR": "Itens, salvamentos e desempenho"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "DropItemAliveMaxHours",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "DropItemAliveMaxHours",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Dropped item lifetime",
+                "pt-BR": "Tempo de vida de itens derrubados"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "step": 0.5,
+                "precision": 1,
+                "unit": {
+                  "en": "hours",
+                  "pt-BR": "horas"
+                }
+              },
+              "managedByEnv": {
+                "env": "DROP_ITEM_ALIVE_MAX_HOURS",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "DropItemMaxNum_UNKO",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "DropItemMaxNum_UNKO",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "UNKO drop limit",
+                "pt-BR": "Limite de itens UNKO derrubados"
+              },
+              "default": 100,
+              "constraints": {
+                "min": 0,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "DROP_ITEM_MAX_NUM_UNKO",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "bActiveUNKO",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bActiveUNKO",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Activate UNKO",
+                "pt-BR": "Ativar UNKO"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "ACTIVE_UNKO",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "PhysicsActiveDropItemMaxNum",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PhysicsActiveDropItemMaxNum",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Physics-enabled dropped items (-1 = default)",
+                "pt-BR": "Itens derrubados com física (-1 = padrão)"
+              },
+              "default": -1,
+              "constraints": {
+                "min": -1,
+                "step": 1
+              },
+              "advanced": true
+            },
+            {
+              "id": "AutoSaveSpan",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "AutoSaveSpan",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Auto-save interval",
+                "pt-BR": "Intervalo de salvamento automático"
+              },
+              "default": 30.0,
+              "constraints": {
+                "min": 0,
+                "step": 1,
+                "unit": {
+                  "en": "seconds",
+                  "pt-BR": "segundos"
+                }
+              },
+              "managedByEnv": {
+                "env": "AUTO_SAVE_SPAN",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bIsUseBackupSaveData",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bIsUseBackupSaveData",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "World backups",
+                "pt-BR": "Backups do mundo"
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "USE_BACKUP_SAVE_DATA",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "ServerReplicatePawnCullDistance",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ServerReplicatePawnCullDistance",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Pal sync distance",
+                "pt-BR": "Distância de sincronização de Pals"
+              },
+              "default": 15000.0,
+              "constraints": {
+                "min": 5000,
+                "max": 15000,
+                "step": 100,
+                "unit": {
+                  "en": "cm",
+                  "pt-BR": "cm"
+                }
+              },
+              "managedByEnv": {
+                "env": "SERVER_REPLICATE_PAWN_CULL_DISTANCE",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "ItemContainerForceMarkDirtyInterval",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ItemContainerForceMarkDirtyInterval",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Container re-sync interval",
+                "pt-BR": "Intervalo de ressincronização de contêineres"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "step": 0.1,
+                "precision": 1,
+                "unit": {
+                  "en": "seconds",
+                  "pt-BR": "segundos"
+                }
+              },
+              "managedByEnv": {
+                "env": "ITEM_CONTAINER_FORCE_MARK_DIRTY_INTERVAL",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "PlayerDataPalStorageUpdateCheckTickInterval",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "PlayerDataPalStorageUpdateCheckTickInterval",
+                "codec": "float_fixed6"
+              },
+              "type": "number",
+              "label": {
+                "en": "Pal storage update check interval",
+                "pt-BR": "Intervalo de verificação do armazenamento de Pals"
+              },
+              "default": 1.0,
+              "constraints": {
+                "min": 0,
+                "step": 0.1,
+                "precision": 1,
+                "unit": {
+                  "en": "seconds",
+                  "pt-BR": "segundos"
+                }
+              },
+              "advanced": true
+            }
+          ]
+        },
+        {
+          "id": "advanced.server",
+          "label": {
+            "en": "Server options",
+            "pt-BR": "Opções do servidor"
+          },
+          "collapsible": true,
+          "fields": [
+            {
+              "id": "bAllowClientMod",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bAllowClientMod",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Allow players with mods",
+                "pt-BR": "Permitir jogadores com mods"
+              },
+              "default": true
+            },
+            {
+              "id": "bShowPlayerList",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bShowPlayerList",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Show player list in ESC menu",
+                "pt-BR": "Mostrar lista de jogadores no menu ESC"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "SHOW_PLAYER_LIST",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bIsShowJoinLeftMessage",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bIsShowJoinLeftMessage",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Show join/leave messages",
+                "pt-BR": "Mostrar mensagens de entrada/saída"
+              },
+              "default": true
+            },
+            {
+              "id": "ChatPostLimitPerMinute",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "ChatPostLimitPerMinute",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "Chat messages per minute",
+                "pt-BR": "Mensagens de chat por minuto"
+              },
+              "default": 30,
+              "constraints": {
+                "min": 0,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "CHAT_POST_LIMIT",
+                "behavior": "readonly"
+              }
+            },
+            {
+              "id": "bUseAuth",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "bUseAuth",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Platform authentication",
+                "pt-BR": "Autenticação da plataforma"
+              },
+              "default": true,
+              "managedByEnv": {
+                "env": "USE_AUTH",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "Region",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "Region",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Server region label",
+                "pt-BR": "Rótulo de região do servidor"
+              },
+              "default": "",
+              "managedByEnv": {
+                "env": "SERVER_REGION",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "BanListURL",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "BanListURL",
+                "codec": "quoted_string"
+              },
+              "type": "text",
+              "label": {
+                "en": "Ban list URL",
+                "pt-BR": "URL da lista de banidos"
+              },
+              "default": "https://b.palworldgame.com/api/banlist.txt",
+              "managedByEnv": {
+                "env": "BAN_LIST_URL",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "LogFormatType",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "LogFormatType",
+                "codec": "enum"
+              },
+              "type": "select",
+              "label": {
+                "en": "Log format",
+                "pt-BR": "Formato de log"
+              },
+              "default": "Text",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "Text",
+                    "label": {
+                      "en": "Text",
+                      "pt-BR": "Texto"
+                    }
+                  },
+                  {
+                    "value": "Json",
+                    "label": {
+                      "en": "JSON",
+                      "pt-BR": "JSON"
+                    }
+                  }
+                ]
+              },
+              "managedByEnv": {
+                "env": "LOG_FORMAT_TYPE",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "RESTAPIEnabled",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RESTAPIEnabled",
+                "codec": "bool_true_false"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "REST API",
+                "pt-BR": "API REST"
+              },
+              "default": false,
+              "managedByEnv": {
+                "env": "REST_API_ENABLED",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            },
+            {
+              "id": "RESTAPIPort",
+              "binding": {
+                "storage": "palworld_ini",
+                "key": "RESTAPIPort",
+                "codec": "integer"
+              },
+              "type": "number",
+              "label": {
+                "en": "REST API port",
+                "pt-BR": "Porta da API REST"
+              },
+              "default": 8212,
+              "constraints": {
+                "min": 1,
+                "max": 65535,
+                "step": 1
+              },
+              "managedByEnv": {
+                "env": "REST_API_PORT",
+                "behavior": "readonly"
+              },
+              "advanced": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Defaults taken from the 1.0 DefaultPalWorldSettings.ini (public gist, 2026-10-19) and palpedia.io option reference.",
+    "Preset values from palworld.tools/world-settings (1.0 game files) cross-checked with palpedia.io; FishingDifficultyRate presets only from palpedia.io.",
+    "managedByEnv lists the env var the egg's PalworldServerConfigParser maps to each key; the field is locked only when that variable exists in the server environment.",
+    "PT-BR labels are translations, not verified against the PT-BR game client."
+  ]
+}

@@ -1,0 +1,2160 @@
+{
+  "$schema": "../schema.v1.json",
+  "schemaVersion": "1.0",
+  "id": "7dtd",
+  "game": {
+    "name": {
+      "en": "7 Days to Die",
+      "pt-BR": "7 Days to Die"
+    },
+    "version": "3.4"
+  },
+  "match": {
+    "eggNamePatterns": [
+      "(?i)7\\s*days|7dtd"
+    ],
+    "startupPatterns": [
+      "7DaysToDieServer"
+    ],
+    "probeFiles": [
+      "serverconfig.xml",
+      "7DaysToDieServer.x86_64"
+    ],
+    "dockerImagePatterns": [
+      "(?i)7days|7dtd"
+    ]
+  },
+  "features": [
+    {
+      "id": "sandbox_v3",
+      "description": "V3 SandboxCode property is present in serverconfig.xml.",
+      "detect": {
+        "propertyPresent": {
+          "storage": "serverconfig",
+          "key": "SandboxCode"
+        }
+      }
+    }
+  ],
+  "storage": [
+    {
+      "id": "serverconfig",
+      "adapter": "xml_properties",
+      "requiredPermissions": {
+        "read": [
+          "FileReadContent"
+        ],
+        "write": [
+          "FileReadContent",
+          "FileUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "path": "serverconfig.xml",
+        "element": "property",
+        "nameAttribute": "name",
+        "valueAttribute": "value"
+      }
+    },
+    {
+      "id": "sandbox",
+      "adapter": "7dtd_sandbox_code",
+      "requiredPermissions": {
+        "read": [
+          "FileReadContent"
+        ],
+        "write": [
+          "FileReadContent",
+          "FileUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "path": "serverconfig.xml",
+        "sandboxProperty": "SandboxCode",
+        "preserveUnknownBlocks": true,
+        "optionsCatalog": "schemas/catalogs/7dtd-sandbox-options.json"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "default_world",
+      "label": {
+        "en": "Default",
+        "pt-BR": "Padrão"
+      },
+      "isDefault": true,
+      "mode": "partial",
+      "description": {
+        "en": "Catalog defaults for the sandbox options shown here.",
+        "pt-BR": "Padrões do catálogo para as opções de sandbox mostradas aqui."
+      },
+      "values": {
+        "XPMultiplier": "1",
+        "BloodMoonFrequency": "7",
+        "BiomeProgression": "True"
+      }
+    }
+  ],
+  "tabs": [
+    {
+      "id": "general",
+      "label": {
+        "en": "General",
+        "pt-BR": "Geral"
+      },
+      "sections": [
+        {
+          "id": "general.server",
+          "label": {
+            "en": "Server",
+            "pt-BR": "Servidor"
+          },
+          "fields": [
+            {
+              "id": "GameWorld",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "GameWorld"
+              },
+              "type": "text",
+              "label": {
+                "en": "Game world",
+                "pt-BR": "Mundo"
+              },
+              "default": "Navezgane",
+              "description": {
+                "en": "Navezgane, RWG, or a pregenerated world name.",
+                "pt-BR": "Navezgane, RWG ou o nome de um mundo pré-gerado."
+              },
+              "managedByEnv": {
+                "env": "GAME_WORLD",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg startup variable. Change it on the Startup page.",
+                  "pt-BR": "Gerenciado pela variável de inicialização do egg. Altere na página Inicialização."
+                }
+              }
+            },
+            {
+              "id": "WorldGenSeed",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "WorldGenSeed"
+              },
+              "type": "text",
+              "label": {
+                "en": "World seed",
+                "pt-BR": "Semente do mundo"
+              },
+              "default": "",
+              "description": {
+                "en": "Used when the world is RWG.",
+                "pt-BR": "Usada quando o mundo é RWG."
+              },
+              "managedByEnv": {
+                "env": "WORLD_GEN_SEED",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg startup variable. Change it on the Startup page.",
+                  "pt-BR": "Gerenciado pela variável de inicialização do egg. Altere na página Inicialização."
+                }
+              }
+            },
+            {
+              "id": "WorldGenSize",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "WorldGenSize"
+              },
+              "type": "number",
+              "label": {
+                "en": "World size",
+                "pt-BR": "Tamanho do mundo"
+              },
+              "default": 6144,
+              "constraints": {
+                "min": 1024,
+                "max": 16384,
+                "step": 1
+              }
+            },
+            {
+              "id": "GameName",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "GameName"
+              },
+              "type": "text",
+              "label": {
+                "en": "Game name",
+                "pt-BR": "Nome do jogo"
+              },
+              "default": "My Game",
+              "managedByEnv": {
+                "env": "GAME_NAME",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg startup variable. Change it on the Startup page.",
+                  "pt-BR": "Gerenciado pela variável de inicialização do egg. Altere na página Inicialização."
+                }
+              }
+            },
+            {
+              "id": "GameMode",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "GameMode"
+              },
+              "type": "text",
+              "label": {
+                "en": "Game mode",
+                "pt-BR": "Modo de jogo"
+              },
+              "default": "GameModeSurvival"
+            },
+            {
+              "id": "ServerMaxPlayerCount",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "ServerMaxPlayerCount"
+              },
+              "type": "number",
+              "label": {
+                "en": "Max players",
+                "pt-BR": "Máximo de jogadores"
+              },
+              "default": 8,
+              "managedByEnv": {
+                "env": "MAX_PLAYERS",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg startup variable. Change it on the Startup page.",
+                  "pt-BR": "Gerenciado pela variável de inicialização do egg. Altere na página Inicialização."
+                }
+              },
+              "constraints": {
+                "min": 1,
+                "max": 64,
+                "step": 1
+              }
+            },
+            {
+              "id": "ServerPassword",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "ServerPassword"
+              },
+              "type": "text",
+              "label": {
+                "en": "Server password",
+                "pt-BR": "Senha do servidor"
+              },
+              "default": "",
+              "managedByEnv": {
+                "env": "SERVER_PASSWORD",
+                "behavior": "readonly",
+                "message": {
+                  "en": "Managed by the egg startup variable. Change it on the Startup page.",
+                  "pt-BR": "Gerenciado pela variável de inicialização do egg. Altere na página Inicialização."
+                }
+              },
+              "sensitive": true
+            },
+            {
+              "id": "Region",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "Region"
+              },
+              "type": "text",
+              "label": {
+                "en": "Region",
+                "pt-BR": "Região"
+              },
+              "default": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basic",
+      "label": {
+        "en": "Basic",
+        "pt-BR": "Básico"
+      },
+      "whenFeature": "sandbox_v3",
+      "sections": [
+        {
+          "id": "basic.sandbox",
+          "label": {
+            "en": "Sandbox",
+            "pt-BR": "Sandbox"
+          },
+          "fields": [
+            {
+              "id": "XPMultiplier",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "XPMultiplier"
+              },
+              "type": "select",
+              "label": {
+                "en": "XP multiplier",
+                "pt-BR": "Multiplicador de XP"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "0.25",
+                    "label": {
+                      "en": "0.25",
+                      "pt-BR": "0.25"
+                    }
+                  },
+                  {
+                    "value": "0.5",
+                    "label": {
+                      "en": "0.5",
+                      "pt-BR": "0.5"
+                    }
+                  },
+                  {
+                    "value": "0.75",
+                    "label": {
+                      "en": "0.75",
+                      "pt-BR": "0.75"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "1.25",
+                    "label": {
+                      "en": "1.25",
+                      "pt-BR": "1.25"
+                    }
+                  },
+                  {
+                    "value": "1.5",
+                    "label": {
+                      "en": "1.5",
+                      "pt-BR": "1.5"
+                    }
+                  },
+                  {
+                    "value": "1.75",
+                    "label": {
+                      "en": "1.75",
+                      "pt-BR": "1.75"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "5",
+                    "label": {
+                      "en": "5",
+                      "pt-BR": "5"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "XP Multiplier",
+                "pt-BR": "Multiplicador de XP"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "DayNightLength",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "DayNightLength"
+              },
+              "type": "select",
+              "label": {
+                "en": "Day length",
+                "pt-BR": "Duração do dia"
+              },
+              "default": "60",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "10",
+                    "label": {
+                      "en": "10",
+                      "pt-BR": "10"
+                    }
+                  },
+                  {
+                    "value": "20",
+                    "label": {
+                      "en": "20",
+                      "pt-BR": "20"
+                    }
+                  },
+                  {
+                    "value": "30",
+                    "label": {
+                      "en": "30",
+                      "pt-BR": "30"
+                    }
+                  },
+                  {
+                    "value": "40",
+                    "label": {
+                      "en": "40",
+                      "pt-BR": "40"
+                    }
+                  },
+                  {
+                    "value": "50",
+                    "label": {
+                      "en": "50",
+                      "pt-BR": "50"
+                    }
+                  },
+                  {
+                    "value": "60",
+                    "label": {
+                      "en": "60",
+                      "pt-BR": "60"
+                    }
+                  },
+                  {
+                    "value": "90",
+                    "label": {
+                      "en": "90",
+                      "pt-BR": "90"
+                    }
+                  },
+                  {
+                    "value": "120",
+                    "label": {
+                      "en": "120",
+                      "pt-BR": "120"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "24 Hour Cycle",
+                "pt-BR": "Duração do dia"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "DayLightLength",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "DayLightLength"
+              },
+              "type": "select",
+              "label": {
+                "en": "Daylight hours",
+                "pt-BR": "Horas de luz"
+              },
+              "default": "18",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  },
+                  {
+                    "value": "6",
+                    "label": {
+                      "en": "6",
+                      "pt-BR": "6"
+                    }
+                  },
+                  {
+                    "value": "8",
+                    "label": {
+                      "en": "8",
+                      "pt-BR": "8"
+                    }
+                  },
+                  {
+                    "value": "10",
+                    "label": {
+                      "en": "10",
+                      "pt-BR": "10"
+                    }
+                  },
+                  {
+                    "value": "12",
+                    "label": {
+                      "en": "12",
+                      "pt-BR": "12"
+                    }
+                  },
+                  {
+                    "value": "14",
+                    "label": {
+                      "en": "14",
+                      "pt-BR": "14"
+                    }
+                  },
+                  {
+                    "value": "16",
+                    "label": {
+                      "en": "16",
+                      "pt-BR": "16"
+                    }
+                  },
+                  {
+                    "value": "18",
+                    "label": {
+                      "en": "18",
+                      "pt-BR": "18"
+                    }
+                  },
+                  {
+                    "value": "20",
+                    "label": {
+                      "en": "20",
+                      "pt-BR": "20"
+                    }
+                  },
+                  {
+                    "value": "24",
+                    "label": {
+                      "en": "24",
+                      "pt-BR": "24"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Day Light Length",
+                "pt-BR": "Horas de luz"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "ZombieMove",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "ZombieMove"
+              },
+              "type": "select",
+              "label": {
+                "en": "Zombie speed",
+                "pt-BR": "Velocidade dos zumbis"
+              },
+              "default": "0",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Zombie Day Speed",
+                "pt-BR": "Velocidade dos zumbis"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "ZombieMoveNight",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "ZombieMoveNight"
+              },
+              "type": "select",
+              "label": {
+                "en": "Night zombie speed",
+                "pt-BR": "Velocidade noturna dos zumbis"
+              },
+              "default": "3",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Zombie Night Speed",
+                "pt-BR": "Velocidade noturna dos zumbis"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "ZombieFeralSense",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "ZombieFeralSense"
+              },
+              "type": "select",
+              "label": {
+                "en": "Feral sense",
+                "pt-BR": "Faro dos ferais"
+              },
+              "default": "0",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Zombie Feral Sense",
+                "pt-BR": "Faro dos ferais"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "BloodMoonFrequency",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "BloodMoonFrequency"
+              },
+              "type": "select",
+              "label": {
+                "en": "Blood moon frequency",
+                "pt-BR": "Frequência da lua de sangue"
+              },
+              "default": "7",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  },
+                  {
+                    "value": "5",
+                    "label": {
+                      "en": "5",
+                      "pt-BR": "5"
+                    }
+                  },
+                  {
+                    "value": "6",
+                    "label": {
+                      "en": "6",
+                      "pt-BR": "6"
+                    }
+                  },
+                  {
+                    "value": "7",
+                    "label": {
+                      "en": "7",
+                      "pt-BR": "7"
+                    }
+                  },
+                  {
+                    "value": "8",
+                    "label": {
+                      "en": "8",
+                      "pt-BR": "8"
+                    }
+                  },
+                  {
+                    "value": "9",
+                    "label": {
+                      "en": "9",
+                      "pt-BR": "9"
+                    }
+                  },
+                  {
+                    "value": "10",
+                    "label": {
+                      "en": "10",
+                      "pt-BR": "10"
+                    }
+                  },
+                  {
+                    "value": "14",
+                    "label": {
+                      "en": "14",
+                      "pt-BR": "14"
+                    }
+                  },
+                  {
+                    "value": "20",
+                    "label": {
+                      "en": "20",
+                      "pt-BR": "20"
+                    }
+                  },
+                  {
+                    "value": "30",
+                    "label": {
+                      "en": "30",
+                      "pt-BR": "30"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Blood Moon Frequency",
+                "pt-BR": "Frequência da lua de sangue"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "BloodMoonRange",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "BloodMoonRange"
+              },
+              "type": "select",
+              "label": {
+                "en": "Blood moon range",
+                "pt-BR": "Variação da lua de sangue"
+              },
+              "default": "0",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  },
+                  {
+                    "value": "7",
+                    "label": {
+                      "en": "7",
+                      "pt-BR": "7"
+                    }
+                  },
+                  {
+                    "value": "10",
+                    "label": {
+                      "en": "10",
+                      "pt-BR": "10"
+                    }
+                  },
+                  {
+                    "value": "14",
+                    "label": {
+                      "en": "14",
+                      "pt-BR": "14"
+                    }
+                  },
+                  {
+                    "value": "20",
+                    "label": {
+                      "en": "20",
+                      "pt-BR": "20"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Blood Moon Range",
+                "pt-BR": "Variação da lua de sangue"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "BloodMoonWarning",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "BloodMoonWarning"
+              },
+              "type": "select",
+              "label": {
+                "en": "Blood moon warning",
+                "pt-BR": "Aviso da lua de sangue"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Blood Moon Warning",
+                "pt-BR": "Aviso da lua de sangue"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "BloodMoonEnemyCount",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "BloodMoonEnemyCount"
+              },
+              "type": "select",
+              "label": {
+                "en": "Blood moon enemy count",
+                "pt-BR": "Zumbis na lua de sangue"
+              },
+              "default": "8",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  },
+                  {
+                    "value": "6",
+                    "label": {
+                      "en": "6",
+                      "pt-BR": "6"
+                    }
+                  },
+                  {
+                    "value": "8",
+                    "label": {
+                      "en": "8",
+                      "pt-BR": "8"
+                    }
+                  },
+                  {
+                    "value": "10",
+                    "label": {
+                      "en": "10",
+                      "pt-BR": "10"
+                    }
+                  },
+                  {
+                    "value": "12",
+                    "label": {
+                      "en": "12",
+                      "pt-BR": "12"
+                    }
+                  },
+                  {
+                    "value": "16",
+                    "label": {
+                      "en": "16",
+                      "pt-BR": "16"
+                    }
+                  },
+                  {
+                    "value": "24",
+                    "label": {
+                      "en": "24",
+                      "pt-BR": "24"
+                    }
+                  },
+                  {
+                    "value": "32",
+                    "label": {
+                      "en": "32",
+                      "pt-BR": "32"
+                    }
+                  },
+                  {
+                    "value": "64",
+                    "label": {
+                      "en": "64",
+                      "pt-BR": "64"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Blood Moon Count",
+                "pt-BR": "Zumbis na lua de sangue"
+              },
+              "whenFeature": "sandbox_v3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "label": {
+        "en": "Advanced",
+        "pt-BR": "Avançado"
+      },
+      "whenFeature": "sandbox_v3",
+      "sections": [
+        {
+          "id": "advanced.sandbox",
+          "label": {
+            "en": "Sandbox",
+            "pt-BR": "Sandbox"
+          },
+          "fields": [
+            {
+              "id": "GlobalLootCount",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "GlobalLootCount"
+              },
+              "type": "select",
+              "label": {
+                "en": "Loot abundance",
+                "pt-BR": "Abundância de saque"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "0.25",
+                    "label": {
+                      "en": "0.25",
+                      "pt-BR": "0.25"
+                    }
+                  },
+                  {
+                    "value": "0.35",
+                    "label": {
+                      "en": "0.35",
+                      "pt-BR": "0.35"
+                    }
+                  },
+                  {
+                    "value": "0.5",
+                    "label": {
+                      "en": "0.5",
+                      "pt-BR": "0.5"
+                    }
+                  },
+                  {
+                    "value": "0.65",
+                    "label": {
+                      "en": "0.65",
+                      "pt-BR": "0.65"
+                    }
+                  },
+                  {
+                    "value": "0.75",
+                    "label": {
+                      "en": "0.75",
+                      "pt-BR": "0.75"
+                    }
+                  },
+                  {
+                    "value": "0.85",
+                    "label": {
+                      "en": "0.85",
+                      "pt-BR": "0.85"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "1.25",
+                    "label": {
+                      "en": "1.25",
+                      "pt-BR": "1.25"
+                    }
+                  },
+                  {
+                    "value": "1.5",
+                    "label": {
+                      "en": "1.5",
+                      "pt-BR": "1.5"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  },
+                  {
+                    "value": "5",
+                    "label": {
+                      "en": "5",
+                      "pt-BR": "5"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Global Loot Abundance",
+                "pt-BR": "Abundância de saque"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "LootRespawnDays",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "LootRespawnDays"
+              },
+              "type": "select",
+              "label": {
+                "en": "Loot respawn days",
+                "pt-BR": "Dias para o saque voltar"
+              },
+              "default": "7",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "-1",
+                    "label": {
+                      "en": "-1",
+                      "pt-BR": "-1"
+                    }
+                  },
+                  {
+                    "value": "5",
+                    "label": {
+                      "en": "5",
+                      "pt-BR": "5"
+                    }
+                  },
+                  {
+                    "value": "7",
+                    "label": {
+                      "en": "7",
+                      "pt-BR": "7"
+                    }
+                  },
+                  {
+                    "value": "10",
+                    "label": {
+                      "en": "10",
+                      "pt-BR": "10"
+                    }
+                  },
+                  {
+                    "value": "15",
+                    "label": {
+                      "en": "15",
+                      "pt-BR": "15"
+                    }
+                  },
+                  {
+                    "value": "20",
+                    "label": {
+                      "en": "20",
+                      "pt-BR": "20"
+                    }
+                  },
+                  {
+                    "value": "30",
+                    "label": {
+                      "en": "30",
+                      "pt-BR": "30"
+                    }
+                  },
+                  {
+                    "value": "40",
+                    "label": {
+                      "en": "40",
+                      "pt-BR": "40"
+                    }
+                  },
+                  {
+                    "value": "50",
+                    "label": {
+                      "en": "50",
+                      "pt-BR": "50"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Loot Respawn Days",
+                "pt-BR": "Dias para o saque voltar"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "BlockDamage",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "BlockDamage"
+              },
+              "type": "select",
+              "label": {
+                "en": "Player block damage",
+                "pt-BR": "Dano do jogador em blocos"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "0.25",
+                    "label": {
+                      "en": "0.25",
+                      "pt-BR": "0.25"
+                    }
+                  },
+                  {
+                    "value": "0.35",
+                    "label": {
+                      "en": "0.35",
+                      "pt-BR": "0.35"
+                    }
+                  },
+                  {
+                    "value": "0.5",
+                    "label": {
+                      "en": "0.5",
+                      "pt-BR": "0.5"
+                    }
+                  },
+                  {
+                    "value": "0.65",
+                    "label": {
+                      "en": "0.65",
+                      "pt-BR": "0.65"
+                    }
+                  },
+                  {
+                    "value": "0.75",
+                    "label": {
+                      "en": "0.75",
+                      "pt-BR": "0.75"
+                    }
+                  },
+                  {
+                    "value": "0.85",
+                    "label": {
+                      "en": "0.85",
+                      "pt-BR": "0.85"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "1.25",
+                    "label": {
+                      "en": "1.25",
+                      "pt-BR": "1.25"
+                    }
+                  },
+                  {
+                    "value": "1.5",
+                    "label": {
+                      "en": "1.5",
+                      "pt-BR": "1.5"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "2.5",
+                    "label": {
+                      "en": "2.5",
+                      "pt-BR": "2.5"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Block Damage",
+                "pt-BR": "Dano do jogador em blocos"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "BlockDamageAI",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "BlockDamageAI"
+              },
+              "type": "select",
+              "label": {
+                "en": "Zombie block damage",
+                "pt-BR": "Dano dos zumbis em blocos"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "0.25",
+                    "label": {
+                      "en": "0.25",
+                      "pt-BR": "0.25"
+                    }
+                  },
+                  {
+                    "value": "0.35",
+                    "label": {
+                      "en": "0.35",
+                      "pt-BR": "0.35"
+                    }
+                  },
+                  {
+                    "value": "0.5",
+                    "label": {
+                      "en": "0.5",
+                      "pt-BR": "0.5"
+                    }
+                  },
+                  {
+                    "value": "0.65",
+                    "label": {
+                      "en": "0.65",
+                      "pt-BR": "0.65"
+                    }
+                  },
+                  {
+                    "value": "0.75",
+                    "label": {
+                      "en": "0.75",
+                      "pt-BR": "0.75"
+                    }
+                  },
+                  {
+                    "value": "0.85",
+                    "label": {
+                      "en": "0.85",
+                      "pt-BR": "0.85"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "1.25",
+                    "label": {
+                      "en": "1.25",
+                      "pt-BR": "1.25"
+                    }
+                  },
+                  {
+                    "value": "1.5",
+                    "label": {
+                      "en": "1.5",
+                      "pt-BR": "1.5"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "2.5",
+                    "label": {
+                      "en": "2.5",
+                      "pt-BR": "2.5"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Entity Block Damage",
+                "pt-BR": "Dano dos zumbis em blocos"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "AirDropFrequency",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "AirDropFrequency"
+              },
+              "type": "select",
+              "label": {
+                "en": "Airdrop frequency",
+                "pt-BR": "Frequência do suprimento aéreo"
+              },
+              "default": "3",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  },
+                  {
+                    "value": "5",
+                    "label": {
+                      "en": "5",
+                      "pt-BR": "5"
+                    }
+                  },
+                  {
+                    "value": "6",
+                    "label": {
+                      "en": "6",
+                      "pt-BR": "6"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Air Drops",
+                "pt-BR": "Frequência do suprimento aéreo"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "DropOnDeath",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "DropOnDeath"
+              },
+              "type": "select",
+              "label": {
+                "en": "Drop on death",
+                "pt-BR": "Itens ao morrer"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  },
+                  {
+                    "value": "4",
+                    "label": {
+                      "en": "4",
+                      "pt-BR": "4"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Drop On Death",
+                "pt-BR": "Itens ao morrer"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "DropOnQuit",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "DropOnQuit"
+              },
+              "type": "select",
+              "label": {
+                "en": "Drop on quit",
+                "pt-BR": "Itens ao sair"
+              },
+              "default": "0",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Drop On Quit",
+                "pt-BR": "Itens ao sair"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "RangedDamage",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "RangedDamage"
+              },
+              "type": "select",
+              "label": {
+                "en": "Ranged damage",
+                "pt-BR": "Dano à distância"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "0.25",
+                    "label": {
+                      "en": "0.25",
+                      "pt-BR": "0.25"
+                    }
+                  },
+                  {
+                    "value": "0.35",
+                    "label": {
+                      "en": "0.35",
+                      "pt-BR": "0.35"
+                    }
+                  },
+                  {
+                    "value": "0.5",
+                    "label": {
+                      "en": "0.5",
+                      "pt-BR": "0.5"
+                    }
+                  },
+                  {
+                    "value": "0.65",
+                    "label": {
+                      "en": "0.65",
+                      "pt-BR": "0.65"
+                    }
+                  },
+                  {
+                    "value": "0.75",
+                    "label": {
+                      "en": "0.75",
+                      "pt-BR": "0.75"
+                    }
+                  },
+                  {
+                    "value": "0.85",
+                    "label": {
+                      "en": "0.85",
+                      "pt-BR": "0.85"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "1.25",
+                    "label": {
+                      "en": "1.25",
+                      "pt-BR": "1.25"
+                    }
+                  },
+                  {
+                    "value": "1.5",
+                    "label": {
+                      "en": "1.5",
+                      "pt-BR": "1.5"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "2.5",
+                    "label": {
+                      "en": "2.5",
+                      "pt-BR": "2.5"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Ranged Damage",
+                "pt-BR": "Dano à distância"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "IncomingDamage",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "IncomingDamage"
+              },
+              "type": "select",
+              "label": {
+                "en": "Incoming damage",
+                "pt-BR": "Dano recebido"
+              },
+              "default": "1",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "0",
+                      "pt-BR": "0"
+                    }
+                  },
+                  {
+                    "value": "0.25",
+                    "label": {
+                      "en": "0.25",
+                      "pt-BR": "0.25"
+                    }
+                  },
+                  {
+                    "value": "0.35",
+                    "label": {
+                      "en": "0.35",
+                      "pt-BR": "0.35"
+                    }
+                  },
+                  {
+                    "value": "0.5",
+                    "label": {
+                      "en": "0.5",
+                      "pt-BR": "0.5"
+                    }
+                  },
+                  {
+                    "value": "0.65",
+                    "label": {
+                      "en": "0.65",
+                      "pt-BR": "0.65"
+                    }
+                  },
+                  {
+                    "value": "0.75",
+                    "label": {
+                      "en": "0.75",
+                      "pt-BR": "0.75"
+                    }
+                  },
+                  {
+                    "value": "0.85",
+                    "label": {
+                      "en": "0.85",
+                      "pt-BR": "0.85"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "1",
+                      "pt-BR": "1"
+                    }
+                  },
+                  {
+                    "value": "1.25",
+                    "label": {
+                      "en": "1.25",
+                      "pt-BR": "1.25"
+                    }
+                  },
+                  {
+                    "value": "1.5",
+                    "label": {
+                      "en": "1.5",
+                      "pt-BR": "1.5"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "2",
+                      "pt-BR": "2"
+                    }
+                  },
+                  {
+                    "value": "2.5",
+                    "label": {
+                      "en": "2.5",
+                      "pt-BR": "2.5"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "3",
+                      "pt-BR": "3"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Incoming Damage",
+                "pt-BR": "Dano recebido"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "BiomeProgression",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "BiomeProgression"
+              },
+              "type": "select",
+              "label": {
+                "en": "Biome progression",
+                "pt-BR": "Progressão de bioma"
+              },
+              "default": "True",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "False",
+                    "label": {
+                      "en": "No",
+                      "pt-BR": "Não"
+                    }
+                  },
+                  {
+                    "value": "True",
+                    "label": {
+                      "en": "Yes",
+                      "pt-BR": "Sim"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Biome Progression",
+                "pt-BR": "Progressão de bioma"
+              },
+              "whenFeature": "sandbox_v3"
+            },
+            {
+              "id": "EnemySpawnMode",
+              "binding": {
+                "storage": "sandbox",
+                "optionId": "EnemySpawnMode"
+              },
+              "type": "select",
+              "label": {
+                "en": "Enemy spawn mode",
+                "pt-BR": "Modo de surgimento"
+              },
+              "default": "True",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "False",
+                    "label": {
+                      "en": "No",
+                      "pt-BR": "Não"
+                    }
+                  },
+                  {
+                    "value": "True",
+                    "label": {
+                      "en": "Yes",
+                      "pt-BR": "Sim"
+                    }
+                  }
+                ]
+              },
+              "description": {
+                "en": "Enemy Spawn",
+                "pt-BR": "Modo de surgimento"
+              },
+              "whenFeature": "sandbox_v3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multiplayer",
+      "label": {
+        "en": "Multiplayer",
+        "pt-BR": "Multijogador"
+      },
+      "sections": [
+        {
+          "id": "multiplayer.claim",
+          "label": {
+            "en": "Players and claims",
+            "pt-BR": "Jogadores e claims"
+          },
+          "fields": [
+            {
+              "id": "PlayerKillingMode",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "PlayerKillingMode"
+              },
+              "type": "select",
+              "label": {
+                "en": "Player killing",
+                "pt-BR": "Abate de jogadores"
+              },
+              "default": "2",
+              "description": {
+                "en": "Stored in serverconfig.xml as 0, 1, 2 or 3.",
+                "pt-BR": "Gravado no serverconfig.xml como 0, 1, 2 ou 3."
+              },
+              "constraints": {
+                "options": [
+                  {
+                    "value": "0",
+                    "label": {
+                      "en": "No killing",
+                      "pt-BR": "Sem abate"
+                    }
+                  },
+                  {
+                    "value": "1",
+                    "label": {
+                      "en": "Kill allies only",
+                      "pt-BR": "Só aliados"
+                    }
+                  },
+                  {
+                    "value": "2",
+                    "label": {
+                      "en": "Kill strangers only",
+                      "pt-BR": "Só estranhos"
+                    }
+                  },
+                  {
+                    "value": "3",
+                    "label": {
+                      "en": "Kill everyone",
+                      "pt-BR": "Todos"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "LandClaimSize",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "LandClaimSize"
+              },
+              "type": "number",
+              "label": {
+                "en": "Land claim size",
+                "pt-BR": "Tamanho do claim"
+              },
+              "default": 41,
+              "constraints": {
+                "min": 0,
+                "max": 100,
+                "step": 1
+              }
+            },
+            {
+              "id": "LandClaimDeadZone",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "LandClaimDeadZone"
+              },
+              "type": "number",
+              "label": {
+                "en": "Land claim dead zone",
+                "pt-BR": "Zona morta do claim"
+              },
+              "default": 30,
+              "constraints": {
+                "min": 0,
+                "max": 100,
+                "step": 1
+              }
+            },
+            {
+              "id": "LandClaimExpiryTime",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "LandClaimExpiryTime"
+              },
+              "type": "number",
+              "label": {
+                "en": "Land claim expiry",
+                "pt-BR": "Expiração do claim"
+              },
+              "default": 7,
+              "description": {
+                "en": "Days offline before a claim expires.",
+                "pt-BR": "Dias offline até o claim expirar."
+              },
+              "constraints": {
+                "min": 0,
+                "max": 365,
+                "step": 1
+              }
+            },
+            {
+              "id": "BedrollDeadZoneSize",
+              "binding": {
+                "storage": "serverconfig",
+                "key": "BedrollDeadZoneSize"
+              },
+              "type": "number",
+              "label": {
+                "en": "Bedroll dead zone",
+                "pt-BR": "Zona morta da cama"
+              },
+              "default": 30,
+              "constraints": {
+                "min": 0,
+                "max": 100,
+                "step": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Targets 7 Days to Die V 3.4.x. SandboxCode uses the V3 A + 3-letter block format from BoQsc/7dtd-sandbox-code-tools (MIT). See THIRD-PARTY-NOTICES.",
+    "Gameplay tabs appear only when serverconfig.xml contains a SandboxCode property.",
+    "Server properties that the egg rewrites are marked managedByEnv."
+  ]
+}

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: PHP syntax
+        run: find src config tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+      - name: Validate game schemas
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema
+          python scripts/validate_schema.py schemas/games/palworld.json schemas/games/valheim.json schemas/games/7dtd.json
+          python scripts/validate_schema.py --self-test
+
+      - name: Package plugin
+        run: bash scripts/package-plugin.sh
+
+      - name: Upload plugin zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-world-settings
+          path: dist/game-world-settings.zip
+          if-no-files-found: error
