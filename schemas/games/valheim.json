@@ -229,7 +229,8 @@
           "playerevents",
           "passivemobs",
           "nomap",
-          "fire"
+          "fire",
+          "noworkbench"
         ],
         "separator": " "
       }
@@ -896,6 +897,23 @@
               "description": {
                 "en": "Dedicated server setkey fire.",
                 "pt-BR": "setkey fire do servidor dedicado."
+              },
+              "default": false
+            },
+            {
+              "id": "noworkbench",
+              "binding": {
+                "storage": "setkeys",
+                "token": "noworkbench"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "No workbench",
+                "pt-BR": "Sem bancada"
+              },
+              "description": {
+                "en": "Building does not require a workbench. Dedicated server setkey noworkbench.",
+                "pt-BR": "Construir não exige uma bancada. setkey noworkbench do servidor dedicado."
               },
               "default": false
             }
