@@ -2033,34 +2033,38 @@
                 "en": "Player killing",
                 "pt-BR": "Abate de jogadores"
               },
-              "default": "KillStrangersOnly",
+              "default": "2",
+              "description": {
+                "en": "Stored in serverconfig.xml as 0, 1, 2 or 3.",
+                "pt-BR": "Gravado no serverconfig.xml como 0, 1, 2 ou 3."
+              },
               "constraints": {
                 "options": [
                   {
-                    "value": "NoKilling",
+                    "value": "0",
                     "label": {
                       "en": "No killing",
                       "pt-BR": "Sem abate"
                     }
                   },
                   {
-                    "value": "KillAlliesOnly",
+                    "value": "1",
                     "label": {
-                      "en": "Allies only",
+                      "en": "Kill allies only",
                       "pt-BR": "Só aliados"
                     }
                   },
                   {
-                    "value": "KillStrangersOnly",
+                    "value": "2",
                     "label": {
-                      "en": "Strangers only",
+                      "en": "Kill strangers only",
                       "pt-BR": "Só estranhos"
                     }
                   },
                   {
-                    "value": "KillEveryone",
+                    "value": "3",
                     "label": {
-                      "en": "Everyone",
+                      "en": "Kill everyone",
                       "pt-BR": "Todos"
                     }
                   }

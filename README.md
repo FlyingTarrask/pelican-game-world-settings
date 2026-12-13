@@ -87,7 +87,37 @@ scripts/validate_schema.py
 scripts/gen_palworld.py
 ```
 
-`SettingsProvider` returns normalized DTOs. A future `BepInExSchemaProvider` implements `RuntimeTabProvider` and adds its own tab from `BepInEx/config/*.cfg` without changing `schemas/games/*.json`.
+`SettingsProvider` returns normalized DTOs. `BepInExSchemaProvider` implements `RuntimeTabProvider` and adds one mod file at a time from `BepInEx/config/*.cfg` without changing `schemas/games/*.json`.
+
+## Valheim egg variables
+
+The plugin never edits `servers.startup`. On an existing Valheim egg, add these seven variables in the egg's variable list (`user_editable` on, empty default for the setkeys) and append the flags below to the startup command you already use. Keep `-world`, `-savedir`, and any log redirect.
+
+| Environment variable | Default | Allowed values |
+| --- | --- | --- |
+| `GWS_VALHEIM_PRESET` | `normal` | `normal`, `casual`, `easy`, `hard`, `hardcore`, `immersive`, `hammer` |
+| `GWS_VALHEIM_COMBAT` | `default` | `veryeasy`, `easy`, `default`, `hard`, `veryhard` |
+| `GWS_VALHEIM_DEATH_PENALTY` | `default` | `casual`, `veryeasy`, `easy`, `default`, `hard`, `hardcore` |
+| `GWS_VALHEIM_RESOURCES` | `default` | `muchless`, `less`, `default`, `more`, `muchmore`, `most` |
+| `GWS_VALHEIM_RAIDS` | `default` | `none`, `muchless`, `less`, `default`, `more`, `muchmore` |
+| `GWS_VALHEIM_PORTALS` | `default` | `casual`, `default`, `hard`, `veryhard` |
+| `GWS_VALHEIM_SETKEYS` | empty | space-separated `nobuildcost`, `playerevents`, `passivemobs`, `nomap`, `fire` |
+
+Suggested rules, one per variable: `required|in:...` using the list above. `GWS_VALHEIM_SETKEYS` can be `nullable`.
+
+Append this to the dedicated-server command, after the existing arguments:
+
+```bash
+-preset ${GWS_VALHEIM_PRESET} \
+-modifier combat ${GWS_VALHEIM_COMBAT} \
+-modifier deathpenalty ${GWS_VALHEIM_DEATH_PENALTY} \
+-modifier resources ${GWS_VALHEIM_RESOURCES} \
+-modifier raids ${GWS_VALHEIM_RAIDS} \
+-modifier portals ${GWS_VALHEIM_PORTALS} \
+$(for key in ${GWS_VALHEIM_SETKEYS}; do printf -- '-setkey %s ' "$key"; done)
+```
+
+`-modifier` stays after `-preset`. An empty `GWS_VALHEIM_SETKEYS` adds no `-setkey`. Until these variables exist on the server, the World Modifiers fields stay locked and Save does not pretend they were written.
 
 ## Development
 

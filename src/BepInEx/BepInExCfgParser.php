@@ -12,17 +12,22 @@ final class BepInExCfgParser
 {
     public function parse(string $contents): BepInExCfgDocument
     {
+        $newline = str_contains($contents, "\r\n") ? "\r\n" : "\n";
         $normalized = str_replace("\r\n", "\n", $contents);
         $normalized = str_replace("\r", "\n", $normalized);
-        $rows = $normalized === '' ? [] : explode("\n", $normalized);
-        $newline = str_ends_with($contents, "\n") || $contents === '';
+        $endsWithNewline = str_ends_with($normalized, "\n");
+        $body = $endsWithNewline ? substr($normalized, 0, -1) : $normalized;
+        if ($body === '' && $endsWithNewline) {
+            return new BepInExCfgDocument([['kind' => 'raw', 'text' => "\n"]], $contents, $newline);
+        }
+
+        $rows = $body === '' ? [] : explode("\n", $body);
         $lines = [];
         $section = '';
         $pending = [];
 
         foreach ($rows as $index => $row) {
-            $isLast = $index === count($rows) - 1;
-            $ending = (!$isLast || $newline) ? "\n" : '';
+            $ending = ($index < count($rows) - 1 || $endsWithNewline) ? "\n" : '';
 
             if (preg_match('/^\s*\[(.+)]\s*$/', $row, $sectionMatch) === 1) {
                 foreach ($pending as $comment) {
@@ -67,7 +72,7 @@ final class BepInExCfgParser
             $lines[] = $comment;
         }
 
-        return new BepInExCfgDocument($lines, $contents);
+        return new BepInExCfgDocument($lines, $contents, $newline);
     }
 
     /**
@@ -89,7 +94,7 @@ final class BepInExCfgParser
             $lines[$index]['value'] = $values[$id];
         }
 
-        return new BepInExCfgDocument($lines, $document->raw);
+        return new BepInExCfgDocument($lines, $document->raw, $document->newline);
     }
 
     public function serialize(BepInExCfgDocument $document): string
@@ -102,6 +107,10 @@ final class BepInExCfgParser
             }
 
             $text .= (string) ($line['text'] ?? '');
+        }
+
+        if ($document->newline !== "\n") {
+            $text = str_replace("\n", $document->newline, $text);
         }
 
         return $text;

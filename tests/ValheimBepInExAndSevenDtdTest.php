@@ -84,8 +84,14 @@ final class ValheimBepInExAndSevenDtdTest extends TestCase
         $notice = $missingService->load($schema, [], $granted, 'en');
         self::assertContains('preset', $notice->lockedFieldIds);
         self::assertStringContainsString('GWS_VALHEIM_PRESET', $notice->notices['preset']);
-        $missingService->save($schema, ['preset' => 'easy'], $runtime, static fn (): ServerRuntime => $runtime);
+        $outcome = $missingService->save($schema, ['preset' => 'easy'], $runtime, static fn (): ServerRuntime => $runtime);
         self::assertSame([], $missing->writes);
+        self::assertTrue($outcome->nothingWritable);
+        self::assertFalse($outcome->wrote);
+        self::assertContains('GWS_VALHEIM_PRESET', $outcome->missingVariables);
+        self::assertContains('GWS_VALHEIM_SETKEYS', $outcome->missingVariables);
+        $loadedMissing = $missingService->load($schema, [], $granted, 'en');
+        self::assertTrue($loadedMissing->allServerVariablesMissing);
     }
 
     public function test_bepinex_round_trip_backup_and_restore(): void
@@ -112,6 +118,11 @@ keep this line
 CFG;
         $parser = new BepInExCfgParser();
         self::assertSame($cfg, $parser->serialize($parser->parse($cfg)));
+        $withoutNewline = "Enabled = true";
+        self::assertSame($withoutNewline, $parser->serialize($parser->parse($withoutNewline)));
+        $withNewline = "Enabled = true\n";
+        self::assertSame($withNewline, $parser->serialize($parser->parse($withNewline)));
+        self::assertSame("Enabled = true\r\n", $parser->serialize($parser->parse("Enabled = true\r\n")));
 
         $files = new MemoryFileStore();
         $files->files['BepInEx/config/mod.cfg'] = $cfg;
@@ -143,6 +154,59 @@ CFG;
         $backup = $provider->backupNames($files, $backups)[0];
         $provider->restore($files, $backups, $backup, static fn (): ServerRuntime => $runtime);
         self::assertStringContainsString('Enabled = true', $files->files['BepInEx/config/mod.cfg']);
+    }
+
+    public function test_bepinex_writes_only_dirty_files_and_checks_runtime_first(): void
+    {
+        $parser = new BepInExCfgParser();
+        $untouched = "Enabled = true\n";
+        $files = new MemoryFileStore();
+        $files->files['BepInEx/config/a.cfg'] = $untouched;
+        $files->files['BepInEx/config/b.cfg'] = "Count = 1\n";
+        $provider = new BepInExSchemaProvider();
+        $onlyB = $provider->plan($files, 'en', 'BepInEx/config/b.cfg');
+        self::assertSame(['BepInEx/config/a.cfg', 'BepInEx/config/b.cfg'], $onlyB['files']);
+        self::assertSame('BepInEx/config/b.cfg', $onlyB['selected']);
+        self::assertCount(1, $onlyB['tabs'][0]['sections']);
+        self::assertSame('Count', $onlyB['tabs'][0]['sections'][0]['fields'][0]['label']);
+
+        $backups = new BackupService($files, static fn (): DateTimeImmutable => new DateTimeImmutable('2026-12-13T11:22:00Z'));
+        $offline = new ServerRuntime('offline', false, [], ['FileReadContent', 'FileUpdate']);
+        $noop = $provider->save($files, $backups, [], $offline, static fn (): ServerRuntime => $offline);
+        self::assertSame(0, $noop);
+        self::assertSame([], $files->puts);
+        self::assertSame($untouched, $files->files['BepInEx/config/a.cfg']);
+
+        $submitted = [];
+        foreach ($provider->plan($files, 'en', 'BepInEx/config/b.cfg')['values'] as $id => $value) {
+            $submitted[$id] = is_string($value) ? '9' : $value;
+        }
+        $written = $provider->save($files, $backups, $submitted, $offline, static fn (): ServerRuntime => $offline);
+        self::assertSame(1, $written);
+        self::assertSame($untouched, $files->files['BepInEx/config/a.cfg']);
+        self::assertStringContainsString('Count = 9', $files->files['BepInEx/config/b.cfg']);
+        self::assertSame(
+            ['.game-world-settings-backups/b.cfg.20261213T112200Z.bak'],
+            array_values(array_filter(array_keys($files->files), static fn (string $path): bool => str_contains($path, '.bak'))),
+        );
+
+        $puts = count($files->puts);
+        try {
+            $provider->save(
+                $files,
+                $backups,
+                $submitted,
+                new ServerRuntime('running', false, [], ['FileReadContent', 'FileUpdate']),
+                static function (): ServerRuntime {
+                    self::fail('The fresh status check must not run when the passed runtime is already running.');
+                },
+            );
+            self::fail('A running server must block BepInEx saves.');
+        } catch (ServerNotOfflineException) {
+            self::assertSame($puts, count($files->puts));
+        }
+
+        self::assertSame($untouched, $parser->serialize($parser->parse($untouched)));
     }
 
     public function test_xml_preserves_comments_unknown_properties_and_escapes(): void
@@ -178,6 +242,26 @@ XML;
         self::assertStringContainsString('UnknownFuture', $saved);
         self::assertStringContainsString('stay &amp; here', $saved);
         self::assertStringContainsString('value="A"', $saved);
+
+        $killing = $schema->field('PlayerKillingMode');
+        self::assertNotNull($killing);
+        self::assertSame('2', $killing->default);
+        self::assertSame(['0', '1', '2', '3'], array_map(
+            static fn (array $option): string => (string) $option['value'],
+            $killing->constraints['options'],
+        ));
+        $files->files['serverconfig.xml'] = str_replace(
+            '<property name="SandboxCode" value="A"/>',
+            '<property name="PlayerKillingMode" value="2"/>'."\n".'    <property name="SandboxCode" value="A"/>',
+            $files->files['serverconfig.xml'],
+        );
+        $service->save(
+            $schema,
+            ['PlayerKillingMode' => '2', 'GameName' => 'A&B"C'],
+            new ServerRuntime('offline', false, [], $granted),
+            static fn (): ServerRuntime => new ServerRuntime('offline', false, [], $granted),
+        );
+        self::assertStringContainsString('name="PlayerKillingMode" value="2"', $files->files['serverconfig.xml']);
     }
 
     public function test_sandbox_code_round_trip_uses_published_v3_vectors_and_keeps_unknown_blocks(): void
