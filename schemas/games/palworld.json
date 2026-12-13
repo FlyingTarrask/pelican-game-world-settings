@@ -398,7 +398,28 @@
                 "min": 0,
                 "max": 240,
                 "step": 0.5,
-                "precision": 1
+                "precision": 1,
+                "scale": [
+                  {
+                    "percent": 0,
+                    "value": 0,
+                    "step": 0.5
+                  },
+                  {
+                    "percent": 30,
+                    "value": 2,
+                    "step": 1
+                  },
+                  {
+                    "percent": 65,
+                    "value": 24,
+                    "step": 6
+                  },
+                  {
+                    "percent": 100,
+                    "value": 240
+                  }
+                ]
               },
               "managedByEnv": {
                 "env": "PAL_EGG_DEFAULT_HATCHING_TIME",

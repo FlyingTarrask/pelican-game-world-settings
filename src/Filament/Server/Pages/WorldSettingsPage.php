@@ -28,6 +28,7 @@ use FlyingTarrask\GameWorldSettings\Exception\PathTraversalException;
 use FlyingTarrask\GameWorldSettings\Env\EnvValues;
 use FlyingTarrask\GameWorldSettings\Exception\GameWorldSettingsException;
 use FlyingTarrask\GameWorldSettings\Form\FormPlanBuilder;
+use FlyingTarrask\GameWorldSettings\Form\SliderScale;
 use FlyingTarrask\GameWorldSettings\I18n\Locale;
 use FlyingTarrask\GameWorldSettings\I18n\Ui;
 use FlyingTarrask\GameWorldSettings\Match\GameMatcher;
@@ -340,8 +341,18 @@ class WorldSettingsPage extends Page implements HasForms
             ->required(false)
             ->tooltips();
 
-        if ($plan['step'] !== null) {
-            $slider->step($plan['step']);
+        $step = $plan['step'];
+        if (is_array($plan['scale'] ?? null) && $plan['scale'] !== []) {
+            $points = SliderScale::filamentPoints($plan['scale']);
+            if ($points !== []) {
+                $slider->nonLinearPoints($points);
+            }
+
+            $step = SliderScale::firstStep($plan['scale'], $step);
+        }
+
+        if ($step !== null) {
+            $slider->step($step);
         }
 
         if ($plan['precision'] !== null) {

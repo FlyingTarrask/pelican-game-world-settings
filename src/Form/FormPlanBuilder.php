@@ -133,6 +133,7 @@ final class FormPlanBuilder
             'max' => isset($constraints['max']) ? (float) $constraints['max'] : null,
             'step' => isset($constraints['step']) ? (float) $constraints['step'] : null,
             'precision' => isset($constraints['precision']) ? (int) $constraints['precision'] : null,
+            'scale' => is_array($constraints['scale'] ?? null) ? $constraints['scale'] : null,
             'options' => $options,
             'sensitive' => $field->sensitive,
             'dependsOn' => $field->dependsOn instanceof Condition ? $field->dependsOn : null,

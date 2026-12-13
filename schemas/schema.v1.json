@@ -722,6 +722,31 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
+        "scale": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Optional piecewise slider scale. Percent stops run from 0 to 100 and both percent and value are strictly increasing. The step on a point applies until the next point. Filament 5 Slider (noUiSlider) keeps min/max as the endpoints and receives the intermediate stops through nonLinearPoints, each as [value, step] when a step is set. The 0% step is the slider step; constraints.step stays the validation fallback.",
+          "items": {
+            "type": "object",
+            "required": ["percent", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "value": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Step from this stop until the next. Not allowed on the last stop."
+              }
+            }
+          }
+        },
         "precision": {
           "type": "integer",
           "minimum": 0,

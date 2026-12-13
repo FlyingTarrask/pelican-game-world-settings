@@ -98,7 +98,7 @@ f("ExpRate","slider","EXP rate","Taxa de EXP",rate(0.1,20),L("Multiplies all exp
 f("PalCaptureRate","slider","Pal capture rate","Taxa de captura de Pals",rate(0.5,2),L("Multiplies the catch chance of every sphere throw.","Multiplica a chance de captura de cada esfera lançada."))
 f("EnemyDropItemRate","slider","Enemy drop rate","Taxa de itens derrubados por inimigos",rate(0.5,3),L("Multiplies item drops from defeated Pals and humans.","Multiplica os itens derrubados por Pals e humanos derrotados."))
 f("CollectionDropRate","slider","Gathering drop rate","Taxa de itens coletáveis",rate(0.5,3),L("Multiplies yields from trees, rocks and other nodes.","Multiplica o que se obtém de árvores, pedras e outros recursos."))
-f("PalEggDefaultHatchingTime","slider","Egg hatch time","Tempo de incubação de ovos",{"min":0,"max":240,"step":0.5,"precision":1},
+f("PalEggDefaultHatchingTime","slider","Egg hatch time","Tempo de incubação de ovos",{"min":0,"max":240,"step":0.5,"precision":1,"scale":[{"percent":0,"value":0,"step":0.5},{"percent":30,"value":2,"step":1},{"percent":65,"value":24,"step":6},{"percent":100,"value":240}]},
   L("Time for a huge egg to hatch; smaller eggs scale down from it. In 1.0 the shipped default is 1 and presets use 0.5 / 1 / 2.","Tempo para chocar um ovo enorme; ovos menores escalam a partir dele. Na 1.0 o padrão distribuído é 1 e os presets usam 0,5 / 1 / 2."),
   notes="Unit/range ambiguous in 1.0: official server docs still say 'hours', wiki 0.7.1 slider 0-240 h, but 1.0 default is 1.000000 and presets are x0.5/x1/x2. Verify in-game.")
 # ---- Combat
