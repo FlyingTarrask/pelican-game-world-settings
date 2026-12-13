@@ -1,0 +1,42 @@
+Third-party notices
+=====================
+
+7 Days to Die V3 SandboxCode format and option catalog
+-------------------------------------------------------
+
+The SandboxCode codec in src/Storage/SevenDtdSandboxCodec.php follows the
+format published by BoQsc/7dtd-sandbox-code-tools:
+
+  https://github.com/BoQsc/7dtd-sandbox-code-tools
+
+A version letter (A) is followed by 3-letter blocks. The first two letters are
+the option id in base 26 and the third letter is the value index. Unknown
+blocks are preserved.
+
+schemas/catalogs/7dtd-sandbox-options.json is the option catalog from that
+project (data/sandbox_options.json). The codec in this repository is a
+clean-room implementation of that specification, not a copy of sandbox_code.py.
+
+That project is MIT licensed:
+
+MIT License
+
+Copyright (c) 2026 7D2D SandboxCode Tools contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

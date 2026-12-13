@@ -1,0 +1,29 @@
+{
+    "name": "flyingtarrask/game-world-settings",
+    "description": "Pelican Panel plugin that edits in-game world settings from a JSON DSL. Phase 1 ships Palworld 1.0.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "FlyingTarrask\\GameWorldSettings\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FlyingTarrask\\GameWorldSettings\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "validate-schema": "python3 scripts/validate_schema.py"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

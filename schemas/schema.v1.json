@@ -1,0 +1,1205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/FlyingTarrask/game-world-settings/blob/main/resources/schema/schema.v1.json",
+  "title": "game-world-settings DSL v1",
+  "description": "Static per-game schema for the FlyingTarrask game-world-settings Pelican plugin. Consumed by JsonSchemaProvider (Palworld, 7 Days to Die legacy XML / v3 SandboxCode, Valheim world modifiers). BepInEx .cfg files are NOT described by this DSL: they are discovered at runtime by BepInExSchemaProvider on a separate tab.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "game",
+    "match",
+    "storage",
+    "tabs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional pointer to this meta-schema, for editor autocompletion."
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "id": {
+      "$ref": "#/$defs/identifier",
+      "description": "Unique schema id, e.g. \"palworld\"."
+    },
+    "game": {
+      "$ref": "#/$defs/game"
+    },
+    "match": {
+      "$ref": "#/$defs/match"
+    },
+    "storage": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/storage"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      },
+      "description": "Runtime feature detection (e.g. 7DTD v3 SandboxCode present). Tabs/sections/fields/presets can be gated with \"whenFeature\"."
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/preset"
+      }
+    },
+    "tabs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/tab"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Free-form author notes (sources, items to verify). Ignored by the plugin."
+    },
+    "x-notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "maxLength": 128
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "i18n": {
+      "description": "Localized string. Must contain at least \"en\"; \"pt-BR\" is expected for this deployment. Other locales allowed.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "scalar": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\.\\.(/|$))[^\\\\]+$",
+      "description": "Path relative to the server root (/home/container). No leading slash, no '..', forward slashes only."
+    },
+    "permission": {
+      "description": "Pelican SubuserPermission enum case names (v1.0.0).",
+      "enum": [
+        "FileRead",
+        "FileReadContent",
+        "FileCreate",
+        "FileUpdate",
+        "FileDelete",
+        "StartupRead",
+        "StartupUpdate",
+        "ControlStart",
+        "ControlStop",
+        "ControlRestart",
+        "ControlConsole"
+      ]
+    },
+    "adapter": {
+      "enum": [
+        "palworld_ini",
+        "xml_properties",
+        "7dtd_sandbox_code",
+        "server_variable"
+      ]
+    },
+    "codec": {
+      "description": "How the logical field value is serialized in storage. Default depends on adapter and field type.",
+      "enum": [
+        "auto",
+        "bool_true_false",
+        "bool_lower",
+        "bool_1_0",
+        "float_fixed6",
+        "integer",
+        "number",
+        "quoted_string",
+        "raw_string",
+        "enum",
+        "paren_list",
+        "paren_list_quoted"
+      ]
+    },
+    "game": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/i18n"
+        },
+        "version": {
+          "type": "string",
+          "description": "Game version/range this schema targets, e.g. \"1.0\" or \">=3.0\"."
+        },
+        "icon": {
+          "type": "string"
+        }
+      }
+    },
+    "match": {
+      "description": "Default detection rules (OR across signals). The plugin admin settings can override the mapping per egg_id/egg UUID (HasPluginSettings), which takes precedence over these rules.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "eggTags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "eggNamePatterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Case-insensitive regular expressions matched against the egg name."
+        },
+        "probeFiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relativePath"
+          },
+          "uniqueItems": true,
+          "description": "Files whose existence indicates this game."
+        },
+        "startupPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Regular expressions matched against the egg startup command. Detection only; never used to modify startup."
+        },
+        "dockerImagePatterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "directory": {
+          "$ref": "#/$defs/relativePath",
+          "default": ".game-world-settings-backups",
+          "description": "Dedicated backup folder, relative to the server root."
+        },
+        "maxKeep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10,
+          "description": "Retention cap per source file; oldest backups beyond this are deleted after a successful save."
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "id",
+        "adapter",
+        "requiredPermissions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "adapter": {
+          "$ref": "#/$defs/adapter"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "required": {
+          "type": "boolean",
+          "default": true,
+          "description": "If false and the target does not exist, fields bound to it are hidden."
+        },
+        "requiredPermissions": {
+          "type": "object",
+          "required": [
+            "read",
+            "write"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "read": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/permission"
+              }
+            },
+            "write": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/permission"
+              }
+            }
+          }
+        },
+        "requiresOffline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Writes only allowed when retrieveStatus() is offline/exited; re-checked immediately before writing (TOCTOU)."
+        },
+        "backup": {
+          "$ref": "#/$defs/backup"
+        },
+        "config": {
+          "type": "object"
+        },
+        "managedByEnv": {
+          "$ref": "#/$defs/envManagedList",
+          "description": "Storage-level env management (e.g. an egg script that rewrites the whole file on boot)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "adapter": {
+                "const": "palworld_ini"
+              }
+            },
+            "required": [
+              "adapter"
+            ]
+          },
+          "then": {
+            "properties": {
+              "config": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "$ref": "#/$defs/relativePath"
+                  },
+                  "fallbackPaths": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/relativePath"
+                    },
+                    "description": "Tried in order if path does not exist (e.g. WindowsServer under Proton)."
+                  },
+                  "section": {
+                    "type": "string",
+                    "default": "/Script/Pal.PalGameWorldSettings"
+                  },
+                  "wrapper": {
+                    "type": "string",
+                    "default": "OptionSettings",
+                    "description": "Key holding the single parenthesised tuple."
+                  }
+                }
+              }
+            },
+            "required": [
+              "config"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "adapter": {
+                "const": "xml_properties"
+              }
+            },
+            "required": [
+              "adapter"
+            ]
+          },
+          "then": {
+            "properties": {
+              "config": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "$ref": "#/$defs/relativePath"
+                  },
+                  "element": {
+                    "type": "string",
+                    "default": "property"
+                  },
+                  "nameAttribute": {
+                    "type": "string",
+                    "default": "name"
+                  },
+                  "valueAttribute": {
+                    "type": "string",
+                    "default": "value"
+                  }
+                }
+              }
+            },
+            "required": [
+              "config"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "adapter": {
+                "const": "7dtd_sandbox_code"
+              }
+            },
+            "required": [
+              "adapter"
+            ]
+          },
+          "then": {
+            "properties": {
+              "config": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "sandboxProperty"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "$ref": "#/$defs/relativePath",
+                    "description": "XML file holding the SandboxCode property (serverconfig.xml)."
+                  },
+                  "sandboxProperty": {
+                    "type": "string",
+                    "default": "SandboxCode"
+                  },
+                  "preserveUnknownBlocks": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Unknown 3-letter blocks are kept verbatim on rewrite."
+                  },
+                  "optionsCatalog": {
+                    "$ref": "#/$defs/relativePath",
+                    "description": "Optional plugin-relative catalog of option ids/codes/values (derived from the MIT BoQsc/7dtd-sandbox-code-tools data)."
+                  }
+                }
+              }
+            },
+            "required": [
+              "config"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "adapter": {
+                "const": "server_variable"
+              }
+            },
+            "required": [
+              "adapter"
+            ]
+          },
+          "then": {
+            "properties": {
+              "config": {
+                "type": "object",
+                "required": [
+                  "variableName",
+                  "allowlist"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "variableName": {
+                    "type": "string",
+                    "pattern": "^[A-Z_][A-Z0-9_]*$",
+                    "description": "Dedicated egg variable (env_variable) owned by the plugin feature, e.g. GWS_VALHEIM_MODIFIERS. Never servers.startup."
+                  },
+                  "valueKind": {
+                    "enum": [
+                      "enum",
+                      "flag_set",
+                      "free"
+                    ],
+                    "default": "enum",
+                    "description": "enum: one token from allowlist; flag_set: space-separated subset of allowlist; free: allowlist entries are regex patterns."
+                  },
+                  "allowlist": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Strict allowlist enforced on save, in addition to the egg variable's own rules and user_editable."
+                  },
+                  "separator": {
+                    "type": "string",
+                    "default": " "
+                  }
+                }
+              }
+            },
+            "required": [
+              "config"
+            ]
+          }
+        }
+      ]
+    },
+    "feature": {
+      "type": "object",
+      "required": [
+        "id",
+        "detect"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string"
+        },
+        "detect": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "storageExists": {
+              "$ref": "#/$defs/identifier"
+            },
+            "fileExists": {
+              "$ref": "#/$defs/relativePath"
+            },
+            "propertyPresent": {
+              "type": "object",
+              "required": [
+                "storage",
+                "key"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "storage": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "envSet": {
+              "type": "string",
+              "pattern": "^[A-Z_][A-Z0-9_]*$"
+            }
+          }
+        }
+      }
+    },
+    "whenFeature": {
+      "description": "Feature id, or \"!id\" for negation.",
+      "type": "string",
+      "pattern": "^!?[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "envName": {
+      "type": "string",
+      "pattern": "^[A-Z_][A-Z0-9_]*$"
+    },
+    "envManaged": {
+      "type": "object",
+      "required": [
+        "env"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "env": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/envName"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/envName"
+              }
+            }
+          ],
+          "description": "Env var name(s). The field is managed when ANY of them exists in the server environment (presence, even if empty)."
+        },
+        "behavior": {
+          "enum": [
+            "readonly",
+            "warn"
+          ],
+          "default": "readonly"
+        },
+        "message": {
+          "$ref": "#/$defs/i18n"
+        }
+      }
+    },
+    "envManagedList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/envManaged"
+      }
+    },
+    "condition": {
+      "description": "Simple condition on another field's logical value.",
+      "type": "object",
+      "required": [
+        "field"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/identifier"
+        },
+        "equals": {
+          "$ref": "#/$defs/scalar"
+        },
+        "notEquals": {
+          "$ref": "#/$defs/scalar"
+        },
+        "in": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        "notIn": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        "isSet": {
+          "type": "boolean"
+        },
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "equals"
+          ]
+        },
+        {
+          "required": [
+            "notEquals"
+          ]
+        },
+        {
+          "required": [
+            "in"
+          ]
+        },
+        {
+          "required": [
+            "notIn"
+          ]
+        },
+        {
+          "required": [
+            "isSet"
+          ]
+        },
+        {
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "required": [
+            "any"
+          ]
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "value",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/scalar"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "description": {
+          "$ref": "#/$defs/i18n"
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "scale": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Optional piecewise slider scale. Percent stops run from 0 to 100 and both percent and value are strictly increasing. The step on a point applies until the next point. Filament 5 Slider (noUiSlider) keeps min/max as the endpoints and receives the intermediate stops through nonLinearPoints, each as [value, step] when a step is set. The 0% step is the slider step; constraints.step stays the validation fallback.",
+          "items": {
+            "type": "object",
+            "required": ["percent", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "value": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Step from this stop until the next. Not allowed on the last stop."
+              }
+            }
+          }
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Decimal places shown/stored."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "allowCustom": {
+          "type": "boolean",
+          "default": false,
+          "description": "select: keep and accept a stored value not in options (shown as-is)."
+        },
+        "pattern": {
+          "type": "string",
+          "description": "Regex the string value must match."
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allowlist": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        "unit": {
+          "$ref": "#/$defs/i18n"
+        },
+        "zeroLabel": {
+          "$ref": "#/$defs/i18n",
+          "description": "Label shown when value is 0 (e.g. \"Unlimited\")."
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "storage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "storage": {
+          "$ref": "#/$defs/identifier",
+          "description": "storage[].id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "description": "INI tuple key / XML property name. Exact, case-sensitive, including official typos."
+        },
+        "optionId": {
+          "description": "7dtd_sandbox_code option identifier: numeric id and/or property name from the sandbox options catalog.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "variable": {
+          "type": "string",
+          "pattern": "^[A-Z_][A-Z0-9_]*$",
+          "description": "server_variable: env var name (defaults to the storage variableName)."
+        },
+        "token": {
+          "type": "string",
+          "description": "server_variable with valueKind flag_set: the allowlisted token this toggle controls."
+        },
+        "codec": {
+          "$ref": "#/$defs/codec"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "key"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "optionId"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "optionId"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "variable"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "variable"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "optionId"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "token"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "optionId"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Exactly one target: key (INI/XML), optionId (SandboxCode) or variable/token (server_variable; token may accompany variable for flag_set)."
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "id",
+        "binding",
+        "type",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier",
+          "description": "Unique across the whole schema; presets and dependsOn reference it."
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "type": {
+          "enum": [
+            "toggle",
+            "slider",
+            "number",
+            "select",
+            "multiselect",
+            "text",
+            "readonly"
+          ]
+        },
+        "valueType": {
+          "enum": [
+            "boolean",
+            "integer",
+            "number",
+            "string",
+            "list"
+          ],
+          "description": "Logical type; inferred from type/default when omitted."
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "description": {
+          "$ref": "#/$defs/i18n"
+        },
+        "default": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/scalar"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "constraints": {
+          "$ref": "#/$defs/constraints"
+        },
+        "managedByEnv": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/envName"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/envName"
+              }
+            },
+            {
+              "$ref": "#/$defs/envManaged"
+            },
+            {
+              "$ref": "#/$defs/envManagedList"
+            }
+          ]
+        },
+        "dependsOn": {
+          "$ref": "#/$defs/condition"
+        },
+        "visibility": {
+          "enum": [
+            "visible",
+            "hidden",
+            "readonly"
+          ],
+          "description": "Static visibility. Conditional visibility uses dependsOn."
+        },
+        "whenFeature": {
+          "$ref": "#/$defs/whenFeature"
+        },
+        "advanced": {
+          "type": "boolean",
+          "default": false
+        },
+        "sensitive": {
+          "type": "boolean",
+          "default": false,
+          "description": "Mask the value in the UI (passwords)."
+        },
+        "lockedAfterCreation": {
+          "type": "boolean",
+          "default": false,
+          "description": "Game does not honour changes after the world exists; UI shows a hint."
+        },
+        "restartRequired": {
+          "type": "boolean",
+          "default": true
+        },
+        "notes": {
+          "type": "string",
+          "description": "Author note, e.g. verification status. Ignored by the plugin."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "select",
+                  "multiselect"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "constraints"
+            ],
+            "properties": {
+              "constraints": {
+                "required": [
+                  "options"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "section": {
+      "type": "object",
+      "required": [
+        "id",
+        "fields"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "description": {
+          "$ref": "#/$defs/i18n"
+        },
+        "collapsible": {
+          "type": "boolean",
+          "default": false
+        },
+        "collapsed": {
+          "type": "boolean",
+          "default": false
+        },
+        "dependsOn": {
+          "$ref": "#/$defs/condition"
+        },
+        "whenFeature": {
+          "$ref": "#/$defs/whenFeature"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      }
+    },
+    "tab": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "description": {
+          "$ref": "#/$defs/i18n"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "advanced": {
+          "type": "boolean",
+          "default": false
+        },
+        "whenFeature": {
+          "$ref": "#/$defs/whenFeature"
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "values"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "label": {
+          "$ref": "#/$defs/i18n"
+        },
+        "description": {
+          "$ref": "#/$defs/i18n"
+        },
+        "isDefault": {
+          "type": "boolean",
+          "default": false
+        },
+        "mode": {
+          "enum": [
+            "partial",
+            "full"
+          ],
+          "default": "partial",
+          "description": "partial: only listed fields change (game difficulty bundles). full: unlisted fields reset to their default."
+        },
+        "whenFeature": {
+          "$ref": "#/$defs/whenFeature"
+        },
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/scalar"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/scalar"
+                }
+              }
+            ]
+          },
+          "description": "field id -> logical value"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,912 @@
+{
+  "$schema": "../schema.v1.json",
+  "schemaVersion": "1.0",
+  "id": "valheim",
+  "game": {
+    "name": {
+      "en": "Valheim",
+      "pt-BR": "Valheim"
+    },
+    "version": "1.0"
+  },
+  "match": {
+    "eggNamePatterns": [
+      "(?i)valheim"
+    ],
+    "startupPatterns": [
+      "valheim_server"
+    ],
+    "probeFiles": [
+      "valheim_server.x86_64",
+      "start_server_bepinex.sh",
+      "BepInEx/core/BepInEx.dll"
+    ],
+    "dockerImagePatterns": [
+      "(?i)valheim"
+    ]
+  },
+  "storage": [
+    {
+      "id": "preset",
+      "adapter": "server_variable",
+      "requiredPermissions": {
+        "read": [
+          "StartupRead"
+        ],
+        "write": [
+          "StartupUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "variableName": "GWS_VALHEIM_PRESET",
+        "valueKind": "enum",
+        "allowlist": [
+          "normal",
+          "casual",
+          "easy",
+          "hard",
+          "hardcore",
+          "immersive",
+          "hammer"
+        ]
+      }
+    },
+    {
+      "id": "combat",
+      "adapter": "server_variable",
+      "requiredPermissions": {
+        "read": [
+          "StartupRead"
+        ],
+        "write": [
+          "StartupUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "variableName": "GWS_VALHEIM_COMBAT",
+        "valueKind": "enum",
+        "allowlist": [
+          "veryeasy",
+          "easy",
+          "default",
+          "hard",
+          "veryhard"
+        ]
+      }
+    },
+    {
+      "id": "deathpenalty",
+      "adapter": "server_variable",
+      "requiredPermissions": {
+        "read": [
+          "StartupRead"
+        ],
+        "write": [
+          "StartupUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "variableName": "GWS_VALHEIM_DEATH_PENALTY",
+        "valueKind": "enum",
+        "allowlist": [
+          "casual",
+          "veryeasy",
+          "easy",
+          "default",
+          "hard",
+          "hardcore"
+        ]
+      }
+    },
+    {
+      "id": "resources",
+      "adapter": "server_variable",
+      "requiredPermissions": {
+        "read": [
+          "StartupRead"
+        ],
+        "write": [
+          "StartupUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "variableName": "GWS_VALHEIM_RESOURCES",
+        "valueKind": "enum",
+        "allowlist": [
+          "muchless",
+          "less",
+          "default",
+          "more",
+          "muchmore",
+          "most"
+        ]
+      }
+    },
+    {
+      "id": "raids",
+      "adapter": "server_variable",
+      "requiredPermissions": {
+        "read": [
+          "StartupRead"
+        ],
+        "write": [
+          "StartupUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "variableName": "GWS_VALHEIM_RAIDS",
+        "valueKind": "enum",
+        "allowlist": [
+          "none",
+          "muchless",
+          "less",
+          "default",
+          "more",
+          "muchmore"
+        ]
+      }
+    },
+    {
+      "id": "portals",
+      "adapter": "server_variable",
+      "requiredPermissions": {
+        "read": [
+          "StartupRead"
+        ],
+        "write": [
+          "StartupUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "variableName": "GWS_VALHEIM_PORTALS",
+        "valueKind": "enum",
+        "allowlist": [
+          "casual",
+          "default",
+          "hard",
+          "veryhard"
+        ]
+      }
+    },
+    {
+      "id": "setkeys",
+      "adapter": "server_variable",
+      "requiredPermissions": {
+        "read": [
+          "StartupRead"
+        ],
+        "write": [
+          "StartupUpdate"
+        ]
+      },
+      "requiresOffline": true,
+      "backup": {
+        "enabled": true,
+        "directory": ".game-world-settings-backups",
+        "maxKeep": 10
+      },
+      "config": {
+        "variableName": "GWS_VALHEIM_SETKEYS",
+        "valueKind": "flag_set",
+        "allowlist": [
+          "nobuildcost",
+          "playerevents",
+          "passivemobs",
+          "nomap",
+          "fire"
+        ],
+        "separator": " "
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "normal",
+      "label": {
+        "en": "Normal",
+        "pt-BR": "Normal"
+      },
+      "isDefault": true,
+      "mode": "partial",
+      "description": {
+        "en": "In-game Normal preset.",
+        "pt-BR": "Preset Normal do jogo."
+      },
+      "values": {
+        "preset": "normal",
+        "combat": "default",
+        "deathpenalty": "default",
+        "resources": "default",
+        "raids": "default",
+        "portals": "default",
+        "nobuildcost": false,
+        "playerevents": false,
+        "passivemobs": false,
+        "nomap": false,
+        "fire": false
+      }
+    },
+    {
+      "id": "casual",
+      "label": {
+        "en": "Casual",
+        "pt-BR": "Casual"
+      },
+      "mode": "partial",
+      "description": {
+        "en": "In-game Casual preset.",
+        "pt-BR": "Preset Casual do jogo."
+      },
+      "values": {
+        "preset": "casual",
+        "combat": "veryeasy",
+        "deathpenalty": "casual",
+        "resources": "muchmore",
+        "raids": "none",
+        "portals": "casual",
+        "nobuildcost": true,
+        "playerevents": false,
+        "passivemobs": false,
+        "nomap": false,
+        "fire": false
+      }
+    },
+    {
+      "id": "easy",
+      "label": {
+        "en": "Easy",
+        "pt-BR": "Fácil"
+      },
+      "mode": "partial",
+      "description": {
+        "en": "In-game Easy preset.",
+        "pt-BR": "Preset Fácil do jogo."
+      },
+      "values": {
+        "preset": "easy",
+        "combat": "easy",
+        "deathpenalty": "veryeasy",
+        "resources": "more",
+        "raids": "less",
+        "portals": "default",
+        "nobuildcost": false,
+        "playerevents": false,
+        "passivemobs": false,
+        "nomap": false,
+        "fire": false
+      }
+    },
+    {
+      "id": "hard",
+      "label": {
+        "en": "Hard",
+        "pt-BR": "Difícil"
+      },
+      "mode": "partial",
+      "description": {
+        "en": "In-game Hard preset.",
+        "pt-BR": "Preset Difícil do jogo."
+      },
+      "values": {
+        "preset": "hard",
+        "combat": "hard",
+        "deathpenalty": "hard",
+        "resources": "less",
+        "raids": "more",
+        "portals": "hard",
+        "nobuildcost": false,
+        "playerevents": false,
+        "passivemobs": false,
+        "nomap": false,
+        "fire": false
+      }
+    },
+    {
+      "id": "hardcore",
+      "label": {
+        "en": "Hardcore",
+        "pt-BR": "Hardcore"
+      },
+      "mode": "partial",
+      "description": {
+        "en": "In-game Hardcore preset.",
+        "pt-BR": "Preset Hardcore do jogo."
+      },
+      "values": {
+        "preset": "hardcore",
+        "combat": "veryhard",
+        "deathpenalty": "hardcore",
+        "resources": "muchless",
+        "raids": "more",
+        "portals": "veryhard",
+        "nobuildcost": false,
+        "playerevents": false,
+        "passivemobs": false,
+        "nomap": false,
+        "fire": false
+      }
+    },
+    {
+      "id": "immersive",
+      "label": {
+        "en": "Immersive",
+        "pt-BR": "Imersivo"
+      },
+      "mode": "partial",
+      "description": {
+        "en": "In-game Immersive preset.",
+        "pt-BR": "Preset Imersivo do jogo."
+      },
+      "values": {
+        "preset": "immersive",
+        "combat": "default",
+        "deathpenalty": "default",
+        "resources": "default",
+        "raids": "default",
+        "portals": "veryhard",
+        "nobuildcost": false,
+        "playerevents": false,
+        "passivemobs": false,
+        "nomap": true,
+        "fire": true
+      }
+    },
+    {
+      "id": "hammer",
+      "label": {
+        "en": "Hammer Mode",
+        "pt-BR": "Modo martelo"
+      },
+      "mode": "partial",
+      "description": {
+        "en": "In-game Hammer Mode preset.",
+        "pt-BR": "Preset Modo martelo do jogo."
+      },
+      "values": {
+        "preset": "hammer",
+        "combat": "veryeasy",
+        "deathpenalty": "casual",
+        "resources": "most",
+        "raids": "none",
+        "portals": "casual",
+        "nobuildcost": true,
+        "playerevents": false,
+        "passivemobs": true,
+        "nomap": false,
+        "fire": false
+      }
+    }
+  ],
+  "tabs": [
+    {
+      "id": "world_modifiers",
+      "label": {
+        "en": "World modifiers",
+        "pt-BR": "Modificadores do mundo"
+      },
+      "description": {
+        "en": "Valheim's in-game World Modifiers screen.",
+        "pt-BR": "Tela Modificadores do mundo do Valheim."
+      },
+      "sections": [
+        {
+          "id": "world_modifiers.preset",
+          "label": {
+            "en": "Preset",
+            "pt-BR": "Preset"
+          },
+          "fields": [
+            {
+              "id": "preset",
+              "binding": {
+                "storage": "preset",
+                "variable": "GWS_VALHEIM_PRESET"
+              },
+              "type": "select",
+              "label": {
+                "en": "World preset",
+                "pt-BR": "Preset do mundo"
+              },
+              "description": {
+                "en": "Saved in a dedicated egg variable. The egg startup must pass it to the server. This page never edits the startup command.",
+                "pt-BR": "Gravado em uma variável dedicada do egg. O startup do egg precisa repassá-la ao servidor. Esta página não edita o comando de startup."
+              },
+              "default": "normal",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "normal",
+                    "label": {
+                      "en": "Normal",
+                      "pt-BR": "Normal"
+                    }
+                  },
+                  {
+                    "value": "casual",
+                    "label": {
+                      "en": "Casual",
+                      "pt-BR": "Casual"
+                    }
+                  },
+                  {
+                    "value": "easy",
+                    "label": {
+                      "en": "Easy",
+                      "pt-BR": "Fácil"
+                    }
+                  },
+                  {
+                    "value": "hard",
+                    "label": {
+                      "en": "Hard",
+                      "pt-BR": "Difícil"
+                    }
+                  },
+                  {
+                    "value": "hardcore",
+                    "label": {
+                      "en": "Hardcore",
+                      "pt-BR": "Hardcore"
+                    }
+                  },
+                  {
+                    "value": "immersive",
+                    "label": {
+                      "en": "Immersive",
+                      "pt-BR": "Imersivo"
+                    }
+                  },
+                  {
+                    "value": "hammer",
+                    "label": {
+                      "en": "Hammer Mode",
+                      "pt-BR": "Modo martelo"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "world_modifiers.modifiers",
+          "label": {
+            "en": "Modifiers",
+            "pt-BR": "Modificadores"
+          },
+          "fields": [
+            {
+              "id": "combat",
+              "binding": {
+                "storage": "combat",
+                "variable": "GWS_VALHEIM_COMBAT"
+              },
+              "type": "select",
+              "label": {
+                "en": "Combat",
+                "pt-BR": "Combate"
+              },
+              "description": {
+                "en": "Saved in a dedicated egg variable. The egg startup must pass it to the server. This page never edits the startup command.",
+                "pt-BR": "Gravado em uma variável dedicada do egg. O startup do egg precisa repassá-la ao servidor. Esta página não edita o comando de startup."
+              },
+              "default": "default",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "veryeasy",
+                    "label": {
+                      "en": "Very easy",
+                      "pt-BR": "Muito fácil"
+                    }
+                  },
+                  {
+                    "value": "easy",
+                    "label": {
+                      "en": "Easy",
+                      "pt-BR": "Fácil"
+                    }
+                  },
+                  {
+                    "value": "default",
+                    "label": {
+                      "en": "Default",
+                      "pt-BR": "Padrão"
+                    }
+                  },
+                  {
+                    "value": "hard",
+                    "label": {
+                      "en": "Hard",
+                      "pt-BR": "Difícil"
+                    }
+                  },
+                  {
+                    "value": "veryhard",
+                    "label": {
+                      "en": "Very hard",
+                      "pt-BR": "Muito difícil"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "deathpenalty",
+              "binding": {
+                "storage": "deathpenalty",
+                "variable": "GWS_VALHEIM_DEATH_PENALTY"
+              },
+              "type": "select",
+              "label": {
+                "en": "Death penalty",
+                "pt-BR": "Penalidade de morte"
+              },
+              "description": {
+                "en": "Saved in a dedicated egg variable. The egg startup must pass it to the server. This page never edits the startup command.",
+                "pt-BR": "Gravado em uma variável dedicada do egg. O startup do egg precisa repassá-la ao servidor. Esta página não edita o comando de startup."
+              },
+              "default": "default",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "casual",
+                    "label": {
+                      "en": "Casual",
+                      "pt-BR": "Casual"
+                    }
+                  },
+                  {
+                    "value": "veryeasy",
+                    "label": {
+                      "en": "Very easy",
+                      "pt-BR": "Muito fácil"
+                    }
+                  },
+                  {
+                    "value": "easy",
+                    "label": {
+                      "en": "Easy",
+                      "pt-BR": "Fácil"
+                    }
+                  },
+                  {
+                    "value": "default",
+                    "label": {
+                      "en": "Default",
+                      "pt-BR": "Padrão"
+                    }
+                  },
+                  {
+                    "value": "hard",
+                    "label": {
+                      "en": "Hard",
+                      "pt-BR": "Difícil"
+                    }
+                  },
+                  {
+                    "value": "hardcore",
+                    "label": {
+                      "en": "Hardcore",
+                      "pt-BR": "Hardcore"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "resources",
+              "binding": {
+                "storage": "resources",
+                "variable": "GWS_VALHEIM_RESOURCES"
+              },
+              "type": "select",
+              "label": {
+                "en": "Resources",
+                "pt-BR": "Recursos"
+              },
+              "description": {
+                "en": "Saved in a dedicated egg variable. The egg startup must pass it to the server. This page never edits the startup command.",
+                "pt-BR": "Gravado em uma variável dedicada do egg. O startup do egg precisa repassá-la ao servidor. Esta página não edita o comando de startup."
+              },
+              "default": "default",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "muchless",
+                    "label": {
+                      "en": "Much less",
+                      "pt-BR": "Muito menos"
+                    }
+                  },
+                  {
+                    "value": "less",
+                    "label": {
+                      "en": "Less",
+                      "pt-BR": "Menos"
+                    }
+                  },
+                  {
+                    "value": "default",
+                    "label": {
+                      "en": "Default",
+                      "pt-BR": "Padrão"
+                    }
+                  },
+                  {
+                    "value": "more",
+                    "label": {
+                      "en": "More",
+                      "pt-BR": "Mais"
+                    }
+                  },
+                  {
+                    "value": "muchmore",
+                    "label": {
+                      "en": "Much more",
+                      "pt-BR": "Muito mais"
+                    }
+                  },
+                  {
+                    "value": "most",
+                    "label": {
+                      "en": "Most",
+                      "pt-BR": "Máximo"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "raids",
+              "binding": {
+                "storage": "raids",
+                "variable": "GWS_VALHEIM_RAIDS"
+              },
+              "type": "select",
+              "label": {
+                "en": "Raids",
+                "pt-BR": "Invasões"
+              },
+              "description": {
+                "en": "Saved in a dedicated egg variable. The egg startup must pass it to the server. This page never edits the startup command.",
+                "pt-BR": "Gravado em uma variável dedicada do egg. O startup do egg precisa repassá-la ao servidor. Esta página não edita o comando de startup."
+              },
+              "default": "default",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "none",
+                    "label": {
+                      "en": "None",
+                      "pt-BR": "Nenhuma"
+                    }
+                  },
+                  {
+                    "value": "muchless",
+                    "label": {
+                      "en": "Much less",
+                      "pt-BR": "Muito menos"
+                    }
+                  },
+                  {
+                    "value": "less",
+                    "label": {
+                      "en": "Less",
+                      "pt-BR": "Menos"
+                    }
+                  },
+                  {
+                    "value": "default",
+                    "label": {
+                      "en": "Default",
+                      "pt-BR": "Padrão"
+                    }
+                  },
+                  {
+                    "value": "more",
+                    "label": {
+                      "en": "More",
+                      "pt-BR": "Mais"
+                    }
+                  },
+                  {
+                    "value": "muchmore",
+                    "label": {
+                      "en": "Much more",
+                      "pt-BR": "Muito mais"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "portals",
+              "binding": {
+                "storage": "portals",
+                "variable": "GWS_VALHEIM_PORTALS"
+              },
+              "type": "select",
+              "label": {
+                "en": "Portals",
+                "pt-BR": "Portais"
+              },
+              "description": {
+                "en": "Saved in a dedicated egg variable. The egg startup must pass it to the server. This page never edits the startup command.",
+                "pt-BR": "Gravado em uma variável dedicada do egg. O startup do egg precisa repassá-la ao servidor. Esta página não edita o comando de startup."
+              },
+              "default": "default",
+              "constraints": {
+                "options": [
+                  {
+                    "value": "casual",
+                    "label": {
+                      "en": "Casual",
+                      "pt-BR": "Casual"
+                    }
+                  },
+                  {
+                    "value": "default",
+                    "label": {
+                      "en": "Default",
+                      "pt-BR": "Padrão"
+                    }
+                  },
+                  {
+                    "value": "hard",
+                    "label": {
+                      "en": "Hard",
+                      "pt-BR": "Difícil"
+                    }
+                  },
+                  {
+                    "value": "veryhard",
+                    "label": {
+                      "en": "Very hard",
+                      "pt-BR": "Muito difícil"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "world_modifiers.toggles",
+          "label": {
+            "en": "World keys",
+            "pt-BR": "Chaves do mundo"
+          },
+          "fields": [
+            {
+              "id": "nobuildcost",
+              "binding": {
+                "storage": "setkeys",
+                "token": "nobuildcost"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "No build cost",
+                "pt-BR": "Sem custo de construção"
+              },
+              "description": {
+                "en": "Dedicated server setkey nobuildcost.",
+                "pt-BR": "setkey nobuildcost do servidor dedicado."
+              },
+              "default": false
+            },
+            {
+              "id": "playerevents",
+              "binding": {
+                "storage": "setkeys",
+                "token": "playerevents"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Player-based events",
+                "pt-BR": "Eventos por jogador"
+              },
+              "description": {
+                "en": "Dedicated server setkey playerevents.",
+                "pt-BR": "setkey playerevents do servidor dedicado."
+              },
+              "default": false
+            },
+            {
+              "id": "passivemobs",
+              "binding": {
+                "storage": "setkeys",
+                "token": "passivemobs"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Passive enemies",
+                "pt-BR": "Inimigos passivos"
+              },
+              "description": {
+                "en": "Dedicated server setkey passivemobs.",
+                "pt-BR": "setkey passivemobs do servidor dedicado."
+              },
+              "default": false
+            },
+            {
+              "id": "nomap",
+              "binding": {
+                "storage": "setkeys",
+                "token": "nomap"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "No map",
+                "pt-BR": "Sem mapa"
+              },
+              "description": {
+                "en": "Dedicated server setkey nomap.",
+                "pt-BR": "setkey nomap do servidor dedicado."
+              },
+              "default": false
+            },
+            {
+              "id": "fire",
+              "binding": {
+                "storage": "setkeys",
+                "token": "fire"
+              },
+              "type": "toggle",
+              "label": {
+                "en": "Fire hazards",
+                "pt-BR": "Perigos de fogo"
+              },
+              "description": {
+                "en": "Dedicated server setkey fire.",
+                "pt-BR": "setkey fire do servidor dedicado."
+              },
+              "default": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "World modifier tokens are the dedicated-server -preset, -modifier and -setkey values.",
+    "Values are stored in GWS_VALHEIM_* egg variables. The plugin does not edit servers.startup.",
+    "BepInEx cfg files are discovered at runtime and are not part of this static schema."
+  ]
+}
