@@ -69,6 +69,16 @@ INI;
         self::assertSame([], PalworldCodec::decode('paren_list_quoted', ''));
     }
 
+    public function test_trailing_comma_is_preserved(): void
+    {
+        $parser = new PalworldIniParser();
+        $original = "[/Script/Pal.PalGameWorldSettings]\nOptionSettings=(ExpRate=1.000000,BuildingNameDisplayCacheTTLSeconds=60,)\n";
+        $document = $parser->parse($original, self::SECTION, 'OptionSettings');
+
+        self::assertTrue($document->trailingComma);
+        self::assertSame($original, $parser->serialize($document));
+    }
+
     public function test_malformed_and_duplicate_files_are_rejected(): void
     {
         $parser = new PalworldIniParser();

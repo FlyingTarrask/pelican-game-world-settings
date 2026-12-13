@@ -23,6 +23,8 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use FlyingTarrask\GameWorldSettings\Backup\BackupService;
+use FlyingTarrask\GameWorldSettings\BepInEx\BepInExSchemaProvider;
+use FlyingTarrask\GameWorldSettings\Exception\PathTraversalException;
 use FlyingTarrask\GameWorldSettings\Env\EnvValues;
 use FlyingTarrask\GameWorldSettings\Exception\GameWorldSettingsException;
 use FlyingTarrask\GameWorldSettings\Form\FormPlanBuilder;
@@ -38,6 +40,7 @@ use FlyingTarrask\GameWorldSettings\Schema\JsonSchemaProvider;
 use FlyingTarrask\GameWorldSettings\Settings\PluginSettings;
 use FlyingTarrask\GameWorldSettings\Settings\SettingsStore;
 use FlyingTarrask\GameWorldSettings\Storage\DaemonRemoteFileStore;
+use FlyingTarrask\GameWorldSettings\Storage\PelicanServerVariableGateway;
 use FlyingTarrask\GameWorldSettings\Storage\RemoteFileStore;
 use FlyingTarrask\GameWorldSettings\Support\OfflineGuard;
 use FlyingTarrask\GameWorldSettings\Support\PermissionChecker;
@@ -65,14 +68,20 @@ class WorldSettingsPage extends Page implements HasForms
 
     public function mount(): void
     {
-        $loaded = $this->service()->load(
-            $this->schema(),
-            $this->runtime()->env,
-            $this->runtime()->granted,
-            $this->locale(),
-        );
+        $values = [];
+        $schema = $this->optionalSchema();
+        if ($schema !== null) {
+            $loaded = $this->service()->load(
+                $schema,
+                $this->runtime()->env,
+                $this->runtime()->granted,
+                $this->locale(),
+            );
+            $values = $loaded->values;
+        }
 
-        $this->form->fill($loaded->values);
+        $mods = $this->bepInEx()->plan(self::files($this->server()), $this->locale());
+        $this->form->fill(array_merge($values, $mods['values']));
     }
 
     public function form(Schema $schema): Schema
@@ -90,8 +99,12 @@ class WorldSettingsPage extends Page implements HasForms
                 return false;
             }
 
+            if (!in_array('FileReadContent', self::granted($server), true)) {
+                return false;
+            }
+
             return self::resolveFor($server) !== null
-                && in_array('FileReadContent', self::granted($server), true);
+                || (new BepInExSchemaProvider())->hasConfigs(self::files($server));
         } catch (Throwable) {
             return false;
         }
@@ -122,11 +135,25 @@ class WorldSettingsPage extends Page implements HasForms
     {
         try {
             $runtime = $this->runtime();
-            $storage = $this->schema()->storage[0] ?? null;
+            if (!OfflineGuard::canWrite($runtime->status, $runtime->inConflict)) {
+                return false;
+            }
 
-            return $storage !== null
-                && OfflineGuard::canWrite($runtime->status, $runtime->inConflict)
-                && PermissionChecker::missing($storage->writePermissions, $runtime->granted) === [];
+            $schema = $this->optionalSchema();
+            if ($schema !== null) {
+                foreach ($schema->storage as $storage) {
+                    if (PermissionChecker::missing($storage->writePermissions, $runtime->granted) !== []) {
+                        return false;
+                    }
+                }
+            }
+
+            if ($this->bepInEx()->hasConfigs(self::files($this->server()))
+                && PermissionChecker::missing(['FileReadContent', 'FileUpdate'], $runtime->granted) !== []) {
+                return false;
+            }
+
+            return $schema !== null || $this->bepInEx()->hasConfigs(self::files($this->server()));
         } catch (Throwable) {
             return false;
         }
@@ -140,9 +167,22 @@ class WorldSettingsPage extends Page implements HasForms
     public function save(): void
     {
         try {
-            $this->service()->save(
-                $this->schema(),
-                (array) $this->form->getState(),
+            $state = (array) $this->form->getState();
+            $schema = $this->optionalSchema();
+            if ($schema !== null) {
+                $this->service()->save(
+                    $schema,
+                    $state,
+                    $this->runtime(),
+                    fn (): ServerRuntime => $this->freshRuntime(),
+                );
+            }
+
+            $files = self::files($this->server());
+            $this->bepInEx()->save(
+                $files,
+                new BackupService($files),
+                $state,
                 $this->runtime(),
                 fn (): ServerRuntime => $this->freshRuntime(),
             );
@@ -199,16 +239,25 @@ class WorldSettingsPage extends Page implements HasForms
     private function components(): array
     {
         $runtime = $this->runtime();
-        $plan = (new FormPlanBuilder())->build(
-            $this->schema(),
-            (array) ($this->data ?? []),
-            $runtime->env,
-            $this->locale(),
-        );
+        $tabsPlan = [];
+        $schema = $this->optionalSchema();
+        if ($schema !== null) {
+            $loaded = $this->service()->load($schema, $runtime->env, $runtime->granted, $this->locale());
+            $tabsPlan = (new FormPlanBuilder())->build(
+                $schema,
+                (array) ($this->data ?? []),
+                $runtime->env,
+                $this->locale(),
+                $loaded->activeFeatures,
+            )['tabs'];
+        }
+
+        $mods = $this->bepInEx()->plan(self::files($this->server()), $this->locale());
+        $tabsPlan = array_merge($tabsPlan, $mods['tabs']);
 
         $tabs = [];
 
-        foreach ($plan['tabs'] as $tab) {
+        foreach ($tabsPlan as $tab) {
             $sections = [];
 
             foreach ($tab['sections'] as $sectionPlan) {
@@ -366,9 +415,14 @@ class WorldSettingsPage extends Page implements HasForms
     /** @return array<string, string> */
     private function presetOptions(): array
     {
+        $schema = $this->optionalSchema();
+        if ($schema === null) {
+            return [];
+        }
+
         $options = [];
 
-        foreach ($this->schema()->presets as $preset) {
+        foreach ($schema->presets as $preset) {
             $options[$preset->id] = \FlyingTarrask\GameWorldSettings\I18n\I18n::text($preset->label, $this->locale());
         }
 
@@ -381,10 +435,15 @@ class WorldSettingsPage extends Page implements HasForms
             return new HtmlString(e(Ui::line($this->locale(), 'preset_pick')));
         }
 
+        $schema = $this->optionalSchema();
+        if ($schema === null) {
+            return new HtmlString('');
+        }
+
         try {
-            $loaded = $this->service()->load($this->schema(), $this->runtime()->env, $this->runtime()->granted, $this->locale());
+            $loaded = $this->service()->load($schema, $this->runtime()->env, $this->runtime()->granted, $this->locale());
             $current = array_merge($loaded->values, (array) $this->form->getState());
-            $rows = (new PresetApplicator())->preview($this->schema(), $presetId, $current, $loaded->lockedFieldIds, $this->locale());
+            $rows = (new PresetApplicator())->preview($schema, $presetId, $current, $loaded->lockedFieldIds, $this->locale());
         } catch (Throwable $exception) {
             return new HtmlString(e($exception->getMessage()));
         }
@@ -410,9 +469,10 @@ class WorldSettingsPage extends Page implements HasForms
     private function applyPreset(string $presetId): void
     {
         try {
-            $loaded = $this->service()->load($this->schema(), $this->runtime()->env, $this->runtime()->granted, $this->locale());
+            $schema = $this->schema();
+            $loaded = $this->service()->load($schema, $this->runtime()->env, $this->runtime()->granted, $this->locale());
             $current = array_merge($loaded->values, (array) $this->form->getState());
-            $next = (new PresetApplicator())->apply($this->schema(), $presetId, $current, $loaded->lockedFieldIds);
+            $next = (new PresetApplicator())->apply($schema, $presetId, $current, $loaded->lockedFieldIds);
             $this->form->fill($next);
             $this->notify('preset_applied', true);
         } catch (Throwable $exception) {
@@ -424,7 +484,17 @@ class WorldSettingsPage extends Page implements HasForms
     private function backupOptions(): array
     {
         try {
-            $names = $this->service()->listBackups($this->schema(), $this->runtime()->granted);
+            $names = [];
+            $schema = $this->optionalSchema();
+            if ($schema !== null) {
+                $names = $this->service()->listBackups($schema, $this->runtime()->granted);
+            }
+
+            $files = self::files($this->server());
+            $names = array_values(array_unique(array_merge(
+                $names,
+                $this->bepInEx()->backupNames($files, new BackupService($files)),
+            )));
         } catch (Throwable) {
             return [];
         }
@@ -439,14 +509,40 @@ class WorldSettingsPage extends Page implements HasForms
     private function restoreBackup(string $name): void
     {
         try {
-            $this->service()->restore(
-                $this->schema(),
-                $name,
-                $this->runtime(),
-                fn (): ServerRuntime => $this->freshRuntime(),
-            );
-            $loaded = $this->service()->load($this->schema(), $this->runtime()->env, $this->runtime()->granted, $this->locale());
-            $this->form->fill($loaded->values);
+            $files = self::files($this->server());
+            $schema = $this->optionalSchema();
+            $restoredGame = false;
+            if ($schema !== null) {
+                try {
+                    $this->service()->restore(
+                        $schema,
+                        $name,
+                        $this->runtime(),
+                        fn (): ServerRuntime => $this->freshRuntime(),
+                    );
+                    $restoredGame = true;
+                } catch (PathTraversalException) {
+                    $restoredGame = false;
+                }
+            }
+
+            if (!$restoredGame) {
+                $this->bepInEx()->restore(
+                    $files,
+                    new BackupService($files),
+                    $name,
+                    fn (): ServerRuntime => $this->freshRuntime(),
+                );
+            }
+
+            $values = [];
+            if ($schema !== null) {
+                $loaded = $this->service()->load($schema, $this->runtime()->env, $this->runtime()->granted, $this->locale());
+                $values = $loaded->values;
+            }
+
+            $mods = $this->bepInEx()->plan($files, $this->locale());
+            $this->form->fill(array_merge($values, $mods['values']));
             $this->notify('restored', true);
             $this->logActivity('server:game-world-settings.restore');
         } catch (GameWorldSettingsException $exception) {
@@ -475,7 +571,26 @@ class WorldSettingsPage extends Page implements HasForms
         $files = self::files($this->server());
         $settings = self::settings();
 
-        return new WorldSettingsService($files, new BackupService($files), $settings->strict);
+        return new WorldSettingsService(
+            $files,
+            new BackupService($files),
+            $settings->strict,
+            new PelicanServerVariableGateway($this->server()),
+        );
+    }
+
+    private function optionalSchema(): ?GameSchema
+    {
+        try {
+            return $this->schema();
+        } catch (GameWorldSettingsException) {
+            return null;
+        }
+    }
+
+    private function bepInEx(): BepInExSchemaProvider
+    {
+        return new BepInExSchemaProvider();
     }
 
     private function runtime(): ServerRuntime

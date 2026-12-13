@@ -87,4 +87,14 @@ final class PalworldIniAdapter implements StorageAdapter
 
         return $this->parser->serialize($this->parser->applyRaw($document, $updates, $lockedKeys));
     }
+
+    public function decode(StorageSnapshot $snapshot, string $key, string $codec): mixed
+    {
+        return PalworldCodec::decode($codec, (string) $snapshot->document->rawFor($key));
+    }
+
+    public function write(RemoteFileStore $files, StorageSnapshot $snapshot, string $rendered): void
+    {
+        $files->putContent($snapshot->path, $rendered);
+    }
 }

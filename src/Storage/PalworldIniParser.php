@@ -29,15 +29,17 @@ final class PalworldIniParser
         }
 
         $body = substr($contents, $found['open'] + 1, $found['close'] - $found['open'] - 1);
+        [$entries, $trailingComma] = $this->splitPairs($body);
 
         return new PalworldIniDocument(
             before: substr($contents, 0, $found['keyStart']),
             after: substr($contents, $found['close'] + 1),
-            entries: $this->splitPairs($body),
+            entries: $entries,
             section: $section,
             wrapper: $wrapper,
             existed: true,
             raw: $contents,
+            trailingComma: $trailingComma,
         );
     }
 
@@ -48,7 +50,8 @@ final class PalworldIniParser
             $parts[] = $entry['key'].'='.$entry['raw'];
         }
 
-        $tuple = $document->wrapper.'=('.implode(',', $parts).')';
+        $trailing = $document->trailingComma && $parts !== [] ? ',' : '';
+        $tuple = $document->wrapper.'=('.implode(',', $parts).$trailing.')';
 
         if (!$document->existed && $document->before === '' && $document->after === '') {
             return '['.$document->section.']'."\n".$tuple."\n";
@@ -94,6 +97,7 @@ final class PalworldIniParser
             $document->wrapper,
             $document->existed,
             $document->raw,
+            $document->trailingComma,
         );
     }
 
@@ -256,13 +260,22 @@ final class PalworldIniParser
         throw new IniParseException('Unbalanced OptionSettings parentheses or an unterminated string.');
     }
 
-    /** @return list<array{key:string,raw:string}> */
+    /**
+     * @return array{0: list<array{key:string,raw:string}>, 1: bool}
+     */
     private function splitPairs(string $body): array
     {
+        $parts = $this->splitTop($body);
+        $trailingComma = false;
+        if (count($parts) > 1 && trim($parts[array_key_last($parts)]) === '') {
+            $trailingComma = true;
+            array_pop($parts);
+        }
+
         $entries = [];
         $seen = [];
 
-        foreach ($this->splitTop($body) as $part) {
+        foreach ($parts as $part) {
             if (trim($part) === '') {
                 continue;
             }
@@ -287,7 +300,7 @@ final class PalworldIniParser
             $entries[] = ['key' => $key, 'raw' => $raw];
         }
 
-        return $entries;
+        return [$entries, $trailingComma];
     }
 
     /** @return list<string> */

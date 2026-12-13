@@ -19,6 +19,7 @@ final class Section
         public readonly bool $collapsed,
         public readonly ?Condition $dependsOn,
         public readonly array $fields,
+        public readonly ?string $whenFeature = null,
     ) {
     }
 }

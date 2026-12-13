@@ -18,6 +18,7 @@ final class Preset
         public readonly bool $isDefault,
         public readonly string $mode,
         public readonly array $values,
+        public readonly ?string $whenFeature = null,
     ) {
     }
 }

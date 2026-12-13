@@ -99,6 +99,57 @@ final class BackupAndMatcherTest extends TestCase
 
         self::assertSame($before, $files->files[self::INI]);
         self::assertNotContains(self::INI, array_slice($files->puts, $puts));
+        self::assertArrayNotHasKey('.game-world-settings-backups/PalWorldSettings.ini.20261213T112200Z-2.bak', $files->files);
+    }
+
+    public function test_unchanged_save_does_not_write_or_back_up(): void
+    {
+        $files = new MemoryFileStore();
+        $original = "[/Script/Pal.PalGameWorldSettings]\nOptionSettings=(ExpRate=1.000000,BuildingNameDisplayCacheTTLSeconds=60,)\n";
+        $files->files[self::INI] = $original;
+        $service = new WorldSettingsService($files, new BackupService($files));
+        $calls = 0;
+
+        $service->save(
+            $this->palworld(),
+            ['ExpRate' => 1],
+            new ServerRuntime('offline', false, [], ['FileReadContent', 'FileUpdate']),
+            function () use (&$calls): ServerRuntime {
+                $calls++;
+
+                return new ServerRuntime('running', false, [], ['FileReadContent', 'FileUpdate']);
+            },
+        );
+
+        self::assertSame(0, $calls);
+        self::assertSame($original, $files->files[self::INI]);
+        self::assertSame([], $files->puts);
+    }
+
+    public function test_toctou_abort_after_the_backup_check_removes_the_orphan(): void
+    {
+        $files = new MemoryFileStore();
+        $files->files[self::INI] = 'OptionSettings=(ExpRate=1.000000)'."\n";
+        $service = new WorldSettingsService($files, new BackupService($files, static fn (): \DateTimeImmutable => new \DateTimeImmutable('2026-12-13T11:22:00Z')));
+        $granted = ['FileReadContent', 'FileUpdate'];
+        $checks = 0;
+
+        try {
+            $service->save(
+                $this->palworld(),
+                ['ExpRate' => 4],
+                new ServerRuntime('offline', false, [], $granted),
+                function () use (&$checks, $granted): ServerRuntime {
+                    $checks++;
+
+                    return new ServerRuntime($checks === 1 ? 'offline' : 'running', false, [], $granted);
+                },
+            );
+            self::fail('The second status check must abort the write.');
+        } catch (ServerNotOfflineException) {
+            self::assertSame('OptionSettings=(ExpRate=1.000000)'."\n", $files->files[self::INI]);
+            self::assertArrayNotHasKey('.game-world-settings-backups/PalWorldSettings.ini.20261213T112200Z.bak', $files->files);
+        }
     }
 
     public function test_save_does_not_overwrite_managed_keys_and_requires_permission(): void

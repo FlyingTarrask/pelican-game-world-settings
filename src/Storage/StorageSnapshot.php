@@ -10,7 +10,8 @@ final class StorageSnapshot
         public readonly string $path,
         public readonly bool $existed,
         public readonly string $raw,
-        public readonly PalworldIniDocument $document,
+        public readonly KeyedDocument $document,
+        public readonly ?string $readOnlyReason = null,
     ) {
     }
 }

@@ -59,6 +59,18 @@ final class BackupService
         return BackupNames::matching($basename, $this->names($directory));
     }
 
+    public function delete(StorageTarget $storage, string $sourcePath, string $backupName): void
+    {
+        $directory = PathGuard::assertRelative($storage->backupDirectory);
+        $basename = basename(PathGuard::assertRelative($sourcePath));
+
+        if (!BackupNames::belongs($basename, $backupName)) {
+            throw new PathTraversalException('Rejected backup name.');
+        }
+
+        $this->files->deleteFiles($directory, [$backupName]);
+    }
+
     public function read(StorageTarget $storage, string $sourcePath, string $backupName): string
     {
         $directory = PathGuard::assertRelative($storage->backupDirectory);
