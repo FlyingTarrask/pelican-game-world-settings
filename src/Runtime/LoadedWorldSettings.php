@@ -22,6 +22,8 @@ final class LoadedWorldSettings
         /** @var list<string> */
         public readonly array $missingVariables = [],
         public readonly bool $allServerVariablesMissing = false,
+        /** @var list<string> fields whose storage target failed the read permission check */
+        public readonly array $permissionDeniedFieldIds = [],
     ) {
     }
 }
