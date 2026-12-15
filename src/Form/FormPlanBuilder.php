@@ -24,10 +24,21 @@ final class FormPlanBuilder
      * @param array<string, mixed> $values
      * @param array<string, string|null> $env
      * @param array<string, bool> $features
+     * @param list<string> $lockedFieldIds
+     * @param array<string, string> $notices
+     * @param list<string> $permissionFieldIds fields the user cannot read or write
      * @return array{tabs: list<array<string, mixed>>, watched: list<string>}
      */
-    public function build(GameSchema $schema, array $values, array $env, string $locale, array $features = []): array
-    {
+    public function build(
+        GameSchema $schema,
+        array $values,
+        array $env,
+        string $locale,
+        array $features = [],
+        array $lockedFieldIds = [],
+        array $notices = [],
+        array $permissionFieldIds = [],
+    ): array {
         $watched = [];
 
         foreach ($schema->fields() as $field) {
@@ -59,7 +70,16 @@ final class FormPlanBuilder
                         continue;
                     }
 
-                    $fields[] = $this->field($field, $values, $env, $locale, isset($watched[$field->id]));
+                    $fields[] = $this->field(
+                        $field,
+                        $values,
+                        $env,
+                        $locale,
+                        isset($watched[$field->id]),
+                        $lockedFieldIds,
+                        $notices,
+                        $permissionFieldIds,
+                    );
                 }
 
                 if ($fields === []) {
@@ -86,6 +106,7 @@ final class FormPlanBuilder
                 'label' => I18n::text($tab->label, $locale),
                 'description' => I18n::text($tab->description, $locale),
                 'advanced' => $tab->advanced,
+                'notice' => $this->tabNotice($sections),
                 'sections' => $sections,
             ];
         }
@@ -99,10 +120,21 @@ final class FormPlanBuilder
     /**
      * @param array<string, mixed> $values
      * @param array<string, string|null> $env
+     * @param list<string> $lockedFieldIds
+     * @param array<string, string> $notices
+     * @param list<string> $permissionFieldIds
      * @return array<string, mixed>
      */
-    private function field(Field $field, array $values, array $env, string $locale, bool $live): array
-    {
+    private function field(
+        Field $field,
+        array $values,
+        array $env,
+        string $locale,
+        bool $live,
+        array $lockedFieldIds,
+        array $notices,
+        array $permissionFieldIds,
+    ): array {
         $constraints = $field->constraints;
         $options = [];
 
@@ -121,13 +153,22 @@ final class FormPlanBuilder
             $description = trim($description.($description !== '' ? ' ' : '').'('.$unit.')');
         }
 
+        $permissionNotice = in_array($field->id, $permissionFieldIds, true) ? (string) ($notices[$field->id] ?? '') : '';
+        $helper = $this->env->notice($field, $env, $locale);
+        if ($permissionNotice !== '') {
+            $helper = $helper !== null && $helper !== '' ? $permissionNotice."\n".$helper : $permissionNotice;
+        } elseif (isset($notices[$field->id]) && $notices[$field->id] !== '') {
+            $helper = $helper !== null && $helper !== '' ? $notices[$field->id]."\n".$helper : $notices[$field->id];
+        }
+
         return [
             'id' => $field->id,
             'component' => $field->type,
             'label' => I18n::text($field->label, $locale),
             'description' => $description,
-            'helper' => $this->env->notice($field, $env, $locale),
-            'disabled' => $this->env->lockingVariable($field, $env) !== null || $field->visibility === 'readonly' || $field->type === 'readonly',
+            'helper' => $helper,
+            'permissionNotice' => $permissionNotice,
+            'disabled' => in_array($field->id, $lockedFieldIds, true) || $this->env->lockingVariable($field, $env) !== null || $field->visibility === 'readonly' || $field->type === 'readonly',
             'value' => $values[$field->id] ?? $field->default,
             'min' => isset($constraints['min']) ? (float) $constraints['min'] : null,
             'max' => isset($constraints['max']) ? (float) $constraints['max'] : null,
@@ -153,5 +194,24 @@ final class FormPlanBuilder
         $active = isset($features[$id]);
 
         return $negated ? !$active : $active;
+    }
+
+    /** @param list<array<string, mixed>> $sections */
+    private function tabNotice(array $sections): string
+    {
+        $notice = null;
+
+        foreach ($sections as $section) {
+            foreach ($section['fields'] as $field) {
+                $text = (string) ($field['permissionNotice'] ?? '');
+                if ($text === '') {
+                    return '';
+                }
+
+                $notice ??= $text;
+            }
+        }
+
+        return $notice ?? '';
     }
 }

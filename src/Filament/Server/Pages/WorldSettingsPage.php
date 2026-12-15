@@ -27,6 +27,7 @@ use FlyingTarrask\GameWorldSettings\BepInEx\BepInExSchemaProvider;
 use FlyingTarrask\GameWorldSettings\Exception\PathTraversalException;
 use FlyingTarrask\GameWorldSettings\Env\EnvValues;
 use FlyingTarrask\GameWorldSettings\Exception\GameWorldSettingsException;
+use FlyingTarrask\GameWorldSettings\Exception\PermissionDeniedException;
 use FlyingTarrask\GameWorldSettings\Form\FormPlanBuilder;
 use FlyingTarrask\GameWorldSettings\Form\SliderScale;
 use FlyingTarrask\GameWorldSettings\I18n\Locale;
@@ -44,8 +45,10 @@ use FlyingTarrask\GameWorldSettings\Storage\DaemonRemoteFileStore;
 use FlyingTarrask\GameWorldSettings\Storage\PelicanServerVariableGateway;
 use FlyingTarrask\GameWorldSettings\Storage\RemoteFileStore;
 use FlyingTarrask\GameWorldSettings\Support\OfflineGuard;
+use FlyingTarrask\GameWorldSettings\Support\PelicanServerPermissions;
 use FlyingTarrask\GameWorldSettings\Support\PermissionChecker;
 use FlyingTarrask\GameWorldSettings\Support\PluginPaths;
+use FlyingTarrask\GameWorldSettings\Support\ServerAccess;
 use FlyingTarrask\GameWorldSettings\WorldSettingsService;
 use Illuminate\Support\HtmlString;
 use Throwable;
@@ -96,12 +99,17 @@ class WorldSettingsPage extends Page implements HasForms
                 return false;
             }
 
-            if (!in_array('FileReadContent', self::granted($server), true)) {
-                return false;
+            $granted = self::granted($server);
+            $hasConfigs = false;
+            if (PermissionChecker::missing(['FileReadContent'], $granted) === []) {
+                try {
+                    $hasConfigs = (new BepInExSchemaProvider())->hasConfigs(self::files($server));
+                } catch (Throwable) {
+                    $hasConfigs = false;
+                }
             }
 
-            return self::resolveFor($server) !== null
-                || (new BepInExSchemaProvider())->hasConfigs(self::files($server));
+            return ServerAccess::canAccess(self::resolveFor($server), $hasConfigs, $granted);
         } catch (Throwable) {
             return false;
         }
@@ -137,32 +145,15 @@ class WorldSettingsPage extends Page implements HasForms
             }
 
             $schema = $this->optionalSchema();
-            $hasConfigs = $this->bepInEx()->hasConfigs(self::files($this->server()));
-            $loaded = $schema !== null
-                ? $this->service()->load($schema, $runtime->env, $runtime->granted, $this->locale())
-                : null;
-
-            if ($loaded !== null && $loaded->allServerVariablesMissing && !$this->schemaHasFileTarget($schema) && !$hasConfigs) {
-                return false;
-            }
-
-            if ($schema !== null && $loaded !== null) {
-                foreach ($schema->storage as $storage) {
-                    if ($storage->adapter === 'server_variable' && in_array($storage->configString('variableName'), $loaded->missingVariables, true)) {
-                        continue;
-                    }
-
-                    if (PermissionChecker::missing($storage->writePermissions, $runtime->granted) !== []) {
-                        return false;
-                    }
+            $plan = ServerAccess::savePlan($schema, $this->modsAvailable($runtime->granted), $runtime->granted);
+            if ($schema !== null && $plan['writeSchema']) {
+                $loaded = $this->service()->load($schema, $runtime->env, $runtime->granted, $this->locale());
+                if ($this->schemaHasFileTarget($schema) || !$loaded->allServerVariablesMissing) {
+                    return true;
                 }
             }
 
-            if ($hasConfigs && PermissionChecker::missing(['FileReadContent', 'FileUpdate'], $runtime->granted) !== []) {
-                return false;
-            }
-
-            return $schema !== null || $hasConfigs;
+            return $plan['writeMods'];
         } catch (Throwable) {
             return false;
         }
@@ -177,25 +168,37 @@ class WorldSettingsPage extends Page implements HasForms
     {
         try {
             $state = (array) $this->form->getState();
+            $runtime = $this->runtime();
             $schema = $this->optionalSchema();
+            $plan = ServerAccess::savePlan($schema, $this->modsAvailable($runtime->granted), $runtime->granted);
             $outcome = null;
-            if ($schema !== null) {
+            if ($plan['writeSchema'] && $schema !== null) {
                 $outcome = $this->service()->save(
                     $schema,
                     $state,
-                    $this->runtime(),
+                    $runtime,
                     fn (): ServerRuntime => $this->freshRuntime(),
                 );
             }
 
-            $files = self::files($this->server());
-            $modsWritten = $this->bepInEx()->save(
-                $files,
-                new BackupService($files),
-                $state,
-                $this->runtime(),
-                fn (): ServerRuntime => $this->freshRuntime(),
-            );
+            $modsWritten = 0;
+            if ($plan['writeMods']) {
+                $files = self::files($this->server());
+                $modsWritten = $this->bepInEx()->save(
+                    $files,
+                    new BackupService($files),
+                    $state,
+                    $runtime,
+                    fn (): ServerRuntime => $this->freshRuntime(),
+                );
+            }
+
+            if (!$plan['writeSchema'] && !$plan['writeMods']) {
+                $this->notify(Ui::line($this->locale(), $plan['denied'] !== [] ? 'permission_write_denied' : 'save_failed'), false, true);
+
+                return;
+            }
+
             if ($outcome !== null && $outcome->nothingWritable && $modsWritten === 0) {
                 $this->notify($this->missingVariablesMessage($outcome->missingVariables), false, true);
 
@@ -204,6 +207,8 @@ class WorldSettingsPage extends Page implements HasForms
 
             $this->notify('saved', true);
             $this->logActivity('server:game-world-settings.save');
+        } catch (PermissionDeniedException) {
+            $this->notify(Ui::line($this->locale(), 'permission_write_denied'), false, true);
         } catch (GameWorldSettingsException $exception) {
             $this->notify($exception->getMessage(), false, true);
         } catch (Throwable $exception) {
@@ -259,20 +264,31 @@ class WorldSettingsPage extends Page implements HasForms
         $schema = $this->optionalSchema();
         if ($schema !== null) {
             $loaded = $this->service()->load($schema, $runtime->env, $runtime->granted, $this->locale());
+            $presented = ServerAccess::present(
+                $schema,
+                $runtime->granted,
+                $this->locale(),
+                $loaded->lockedFieldIds,
+                $loaded->notices,
+                $loaded->permissionDeniedFieldIds,
+            );
             $tabsPlan = (new FormPlanBuilder())->build(
                 $schema,
                 (array) ($this->data ?? []),
                 $runtime->env,
                 $this->locale(),
                 $loaded->activeFeatures,
+                $presented['locked'],
+                $presented['notices'],
+                $presented['permissionFields'],
             )['tabs'];
         }
 
-        $mods = $this->bepInEx()->plan(self::files($this->server()), $this->locale(), $this->selectedBepInExFile);
+        $mods = $this->modPlan($runtime->granted);
         if ($this->selectedBepInExFile === null) {
             $this->selectedBepInExFile = $mods['selected'];
         }
-        $tabsPlan = array_merge($tabsPlan, $mods['tabs']);
+        $tabsPlan = array_merge($tabsPlan, ServerAccess::lockModTabs($mods['tabs'], $runtime->granted, $this->locale()));
 
         $tabs = [];
 
@@ -304,6 +320,16 @@ class WorldSettingsPage extends Page implements HasForms
                 }
 
                 $sections[] = $section;
+            }
+
+            if (($tab['notice'] ?? '') !== '') {
+                array_unshift($sections, Section::make(Ui::line($this->locale(), 'permission_notice_heading'))
+                    ->description((string) $tab['notice'])
+                    ->schema([
+                        Placeholder::make('permission_'.$tab['id'])
+                            ->label(Ui::line($this->locale(), 'permission_notice_heading'))
+                            ->content((string) $tab['notice']),
+                    ]));
             }
 
             $tabs[] = Tab::make($tab['label'])->schema($sections);
@@ -514,16 +540,23 @@ class WorldSettingsPage extends Page implements HasForms
     {
         try {
             $names = [];
+            $granted = $this->runtime()->granted;
             $schema = $this->optionalSchema();
             if ($schema !== null) {
-                $names = $this->service()->listBackups($schema, $this->runtime()->granted);
+                try {
+                    $names = $this->service()->listBackups($schema, $granted);
+                } catch (PermissionDeniedException) {
+                    $names = [];
+                }
             }
 
-            $files = self::files($this->server());
-            $names = array_values(array_unique(array_merge(
-                $names,
-                $this->bepInEx()->backupNames($files, new BackupService($files), $this->selectedBepInExFile),
-            )));
+            if (PermissionChecker::missing(['FileReadContent'], $granted) === []) {
+                $files = self::files($this->server());
+                $names = array_values(array_unique(array_merge(
+                    $names,
+                    $this->bepInEx()->backupNames($files, new BackupService($files), $this->selectedBepInExFile),
+                )));
+            }
         } catch (Throwable) {
             return [];
         }
@@ -574,6 +607,8 @@ class WorldSettingsPage extends Page implements HasForms
             $this->form->fill(array_merge($values, $mods['values']));
             $this->notify('restored', true);
             $this->logActivity('server:game-world-settings.restore');
+        } catch (PermissionDeniedException) {
+            $this->notify(Ui::line($this->locale(), 'permission_write_denied'), false, true);
         } catch (GameWorldSettingsException $exception) {
             $this->notify($exception->getMessage(), false, true);
         } catch (Throwable $exception) {
@@ -624,28 +659,60 @@ class WorldSettingsPage extends Page implements HasForms
 
     private function fillFormFromServer(): void
     {
-        $files = self::files($this->server());
-        $mods = $this->bepInEx()->plan($files, $this->locale(), $this->selectedBepInExFile);
-        if ($this->selectedBepInExFile === null) {
+        $granted = $this->runtime()->granted;
+        $mods = $this->modPlan($granted);
+        if ($this->selectedBepInExFile === null && $mods['selected'] !== null) {
             $this->selectedBepInExFile = $mods['selected'];
-            if ($mods['selected'] !== null) {
-                $mods = $this->bepInEx()->plan($files, $this->locale(), $mods['selected']);
-            }
+            $mods = $this->modPlan($granted);
         }
 
         $values = [];
         if ($schema = $this->optionalSchema()) {
-            $values = $this->service()->load($schema, $this->runtime()->env, $this->runtime()->granted, $this->locale())->values;
+            $values = $this->service()->load($schema, $this->runtime()->env, $granted, $this->locale())->values;
         }
 
         $this->form->fill(array_merge($values, $mods['values']));
     }
 
+    /**
+     * BepInEx reads file contents. Skip that call when the user cannot, so a daemon 403
+     * does not take down a tab they are allowed to open.
+     *
+     * @param list<string> $granted
+     * @return array{values: array<string, mixed>, notices: array<string, string>, files: list<string>, selected: ?string, tabs: list<array<string, mixed>>}
+     */
+    private function modPlan(array $granted): array
+    {
+        $empty = ['values' => [], 'notices' => [], 'files' => [], 'selected' => null, 'tabs' => []];
+        if (!$this->modsAvailable($granted)) {
+            return $empty;
+        }
+
+        try {
+            return $this->bepInEx()->plan(self::files($this->server()), $this->locale(), $this->selectedBepInExFile);
+        } catch (Throwable) {
+            return $empty;
+        }
+    }
+
+    /** @param list<string> $granted */
+    private function modsAvailable(array $granted): bool
+    {
+        if (PermissionChecker::missing(['FileReadContent'], $granted) !== []) {
+            return false;
+        }
+
+        try {
+            return $this->bepInEx()->hasConfigs(self::files($this->server()));
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
     /** @return array<string, string> */
     public function bepInExFileOptions(): array
     {
-        $files = self::files($this->server());
-        $plan = $this->bepInEx()->plan($files, $this->locale(), $this->selectedBepInExFile);
+        $plan = $this->modPlan($this->runtime()->granted);
         $filter = strtolower(trim($this->bepinexFileFilter));
         $options = [];
 
@@ -675,6 +742,10 @@ class WorldSettingsPage extends Page implements HasForms
     /** @param list<string> $names */
     public function missingVariablesMessage(array $names): string
     {
+        if ($names === []) {
+            return '';
+        }
+
         $list = implode(', ', $names);
 
         return str_starts_with($this->locale(), 'pt')
@@ -806,23 +877,25 @@ class WorldSettingsPage extends Page implements HasForms
             return [];
         }
 
-        $cases = [
-            'FileRead' => \App\Enums\SubuserPermission::FileRead,
-            'FileReadContent' => \App\Enums\SubuserPermission::FileReadContent,
-            'FileCreate' => \App\Enums\SubuserPermission::FileCreate,
-            'FileUpdate' => \App\Enums\SubuserPermission::FileUpdate,
-            'FileDelete' => \App\Enums\SubuserPermission::FileDelete,
-        ];
-
-        $granted = [];
-
-        foreach ($cases as $name => $case) {
-            if ($user->can($case, $server)) {
-                $granted[] = $name;
-            }
+        if (!is_object($user) || !method_exists($user, 'can')) {
+            return [];
         }
 
-        return $granted;
+        return PelicanServerPermissions::grantedNames(
+            static function (string $case, string $value) use ($user, $server): bool {
+                $enum = \App\Enums\SubuserPermission::class;
+                if (!enum_exists($enum) || !defined($enum.'::'.$case)) {
+                    return false;
+                }
+
+                $permission = constant($enum.'::'.$case);
+                if ($permission instanceof \BackedEnum && (string) $permission->value !== $value) {
+                    return false;
+                }
+
+                return (bool) $user->can($permission, $server);
+            },
+        );
     }
 
     private static function files(object $server): RemoteFileStore

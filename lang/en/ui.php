@@ -24,6 +24,10 @@ return [
     'restored' => 'Backup restored.',
     'no_backups' => 'No backups yet.',
     'save_failed' => 'Could not save world settings.',
+    'permission_notice_heading' => 'Permission required',
+    'permission_read_denied' => 'You do not have permission to view these fields (:permissions). This tab stays locked until that permission is granted.',
+    'permission_write_denied' => 'You do not have permission to change these settings.',
+    'permission_field_denied' => 'You do not have permission to change this field (:permissions).',
     'bepinex_file' => 'Mod config',
     'bepinex_filter' => 'Filter configs',
 ];

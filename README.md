@@ -21,7 +21,7 @@ Built against the public [pelican/panel v1.0.0](https://github.com/pelican/panel
 | Class | `FlyingTarrask\GameWorldSettings\GameWorldSettingsPlugin` implements `Filament\Contracts\Plugin` and `App\Contracts\Plugins\HasPluginSettings`. |
 | Page discovery | `discoverPages()` on `src/Filament/Server/Pages` for the server panel. |
 | Files | `App\Repositories\Daemon\DaemonFileRepository` (Wings). Paths are relative in the plugin and sent with a leading slash, which is what the panel file API uses. |
-| Permissions | `FileReadContent` to open the page, `FileReadContent` + `FileUpdate` to save or restore, taken from each storage target. |
+| Permissions | Open the page with read access to at least one tab. File-backed games and BepInEx need `FileReadContent`. Valheim world modifiers need `StartupRead` (`startup.read`). Save needs that target's write permission (`FileUpdate`, or `StartupUpdate` / `startup.update` for Valheim). Owners, and admins who can update the server, receive every subuser permission from `$user->can()` — including startup — the same way Pelican v1.0.0 `User::hasPermission()` does. A missing permission locks that tab; it does not return HTTP 500. |
 | Offline writes | Save and restore require `retrieveStatus()` of `offline` or `exited` and `!$server->isInConflictState()`. `save()` calls `forgetStatus()` and checks again **immediately before** `putContent()`, because `retrieveStatus()` caches for 15 seconds. |
 
 Pelican v1.0.0 requires **PHP 8.4** and **Filament 5** (`filament/filament: ^5.12` in that tag's `composer.json`). The blueprint text that says Filament 3 does not match the v1.0.0 tree. This plugin uses Filament 5 schema components (`Tabs`, `Section`, `Toggle`, `Slider`, `Select`, `TextInput`) so it can boot on that panel. The domain code itself is PHP 8.2+ and is what the unit tests run.
@@ -137,7 +137,7 @@ The unit tests do not boot Pelican or Filament. They cover the Palworld INI pars
 
 - Import accepts the zip and Install enables the plugin with no crash on boot.
 - The server page is hidden until the egg matches Palworld, Valheim, or 7 Days to Die, an admin mapping matches, or `BepInEx/config` contains `.cfg` files.
-- A subuser without the storage write permission can read but cannot save. Palworld and 7 Days to Die need file update. Valheim needs startup update.
+- A subuser without the storage write permission can read that tab but cannot save it. Palworld and 7 Days to Die need file update. Valheim world modifiers need startup read to view and startup update to save. On a Valheim server that also has BepInEx configs, file read alone still opens Mods / BepInEx; the world-modifier tab shows a permission notice instead of failing the page. A user who cannot read any tab does not see the page.
 - Saving while the server is running is rejected. If the server starts after the backup is created and before the write, that backup is deleted.
 - A field with a non-empty egg variable (for example `SERVER_NAME`) stays disabled and unchanged on disk.
 - `.game-world-settings-backups/` gains a timestamped copy and drops the oldest past 10. An unchanged Palworld form does not write and does not add a backup. A trailing `,)` in `OptionSettings` stays.
